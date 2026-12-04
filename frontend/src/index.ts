@@ -2,11 +2,11 @@
 interface State { entity_id: string; state: string; attributes: Record<string, unknown>; }
 interface Hass { states: Record<string, State>; formatEntityState?: (state: State) => string; }
 interface CardConfig { entity: string; name?: string; }
-const DOMAIN = "ha_integration_template";
-const NAME = "HA Integration Template";
-const TAG = "ha-integration-template-card";
-const STRATEGY = "ha-integration-template";
-const DOCS = "https://github.com/YOUR_GITHUB_USER/ha-integration-template";
+const DOMAIN = "river_monitor";
+const NAME = "River Monitor";
+const TAG = "river-monitor-card";
+const STRATEGY = "river-monitor";
+const DOCS = "https://github.com/MBB1996/ha-river-monitor";
 class ReferenceCard extends HTMLElement {
   private config?: CardConfig;
   private currentHass?: Hass;

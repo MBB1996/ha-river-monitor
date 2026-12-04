@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-path = Path(__file__).resolve().parents[1] / "custom_components/ha_integration_template/logic.py"
+path = Path(__file__).resolve().parents[1] / "custom_components/river_monitor/logic.py"
 spec = importlib.util.spec_from_file_location("reference_logic", path)
 assert spec and spec.loader
 logic = importlib.util.module_from_spec(spec)

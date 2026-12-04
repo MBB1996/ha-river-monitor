@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "ES2022",
     "strict": true,
-    "outDir": "../custom_components/ha_integration_template/frontend",
+    "outDir": "../custom_components/river_monitor/frontend",
     "rootDir": "src",
     "noEmitOnError": true,
     "lib": [

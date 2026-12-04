@@ -1,4 +1,4 @@
-# HA Integration Template
+# River Monitor
 
 Reusable Home Assistant integration starter with a read-only numeric reference sensor, UI setup, options, diagnostics, a custom card and dashboard strategy. **Not a finished domain-specific integration.** Target: Home Assistant 2026.11 or later; live compatibility must be tested before publication.
 
@@ -14,12 +14,12 @@ Replace ACTUAL\_OWNER with your GitHub account. The script renames the domain, f
 
 ## Test installation
 
-Copy `custom\_components/ha\_integration\_template` to the Home Assistant configuration directory's `custom\_components/` folder, restart, and add **HA Integration Template** under Settings > Devices \& services. Select an existing numeric sensor.
+Copy `custom\_components/ha\_integration\_template` to the Home Assistant configuration directory's `custom\_components/` folder, restart, and add **River Monitor** under Settings > Devices \& services. Select an existing numeric sensor.
 
-To enable the frontend, go to Settings > Dashboards > Resources (advanced mode if needed), add `/ha-integration-template/frontend.js?v=0.1.0` as JavaScript module, then refresh the browser. For a new dashboard, choose the registered community dashboard strategy **HA Integration Template**. Alternatively add the card from the card picker or use:
+To enable the frontend, go to Settings > Dashboards > Resources (advanced mode if needed), add `/river-monitor/frontend.js?v=0.1.0` as JavaScript module, then refresh the browser. For a new dashboard, choose the registered community dashboard strategy **River Monitor**. Alternatively add the card from the card picker or use:
 
 ```yaml
-type: custom:ha-integration-template-card
+type: custom:river-monitor-card
 entity: sensor.your\_reference\_sensor
 ```
 
@@ -27,7 +27,7 @@ Dashboard strategy YAML (fallback):
 
 ```yaml
 strategy:
-  type: custom:ha-integration-template
+  type: custom:river-monitor
 ```
 
 Remove the resource manually when uninstalling. Only compiled JS is served; no archives, credentials or personal data belong in that directory. No other custom cards are required.

@@ -1,0 +1,17 @@
+{
+  "domain": "river_monitor",
+  "name": "River Monitor",
+  "codeowners": [
+    "@MBB1996"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "http"
+  ],
+  "documentation": "https://github.com/MBB1996/ha-river-monitor",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/MBB1996/ha-river-monitor/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,9 +1,9 @@
 {
-  "name": "ha-integration-template",
+  "name": "river-monitor",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "tsc && node -e \"require('node:fs').renameSync('../custom_components/ha_integration_template/frontend/index.js','../custom_components/ha_integration_template/frontend/frontend.js')\""
+    "build": "tsc && node -e \"require('node:fs').renameSync('../custom_components/river_monitor/frontend/index.js','../custom_components/river_monitor/frontend/frontend.js')\""
   },
   "devDependencies": {
     "typescript": "5.8.3"

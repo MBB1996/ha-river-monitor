@@ -1,0 +1,5 @@
+"""Integration constants."""
+DOMAIN = "river_monitor"
+CONF_SOURCE = "source_entity"
+DEFAULT_NAME = "River Monitor"
+FRONTEND_URL = "/river-monitor/frontend.js"

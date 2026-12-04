@@ -1,0 +1,5 @@
+"""Integration constants."""
+DOMAIN = "ha_integration_template"
+CONF_SOURCE = "source_entity"
+DEFAULT_NAME = "HA Integration Template"
+FRONTEND_URL = "/ha-integration-template/frontend.js"

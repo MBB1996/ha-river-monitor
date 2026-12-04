@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure reference sensor",
+        "description": "Choose a numeric sensor for the read-only example.",
+        "data": {
+          "name": "Name",
+          "source_entity": "Source sensor"
+        }
+      }
+    },
+    "error": {
+      "missing_source": "Select an existing sensor.",
+      "recursive_source": "Do not select a sensor created by this integration.",
+      "not_numeric": "Choose a numeric sensor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Change source",
+        "data": {
+          "source_entity": "Source sensor"
+        }
+      }
+    },
+    "error": {
+      "missing_source": "Select an existing sensor.",
+      "recursive_source": "Do not select a sensor created by this integration.",
+      "not_numeric": "Choose a numeric sensor."
+    }
+  }
+}

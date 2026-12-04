@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "strict": true,
+    "outDir": "../custom_components/ha_integration_template/frontend",
+    "rootDir": "src",
+    "noEmitOnError": true,
+    "lib": [
+      "ES2022",
+      "DOM"
+    ]
+  },
+  "include": [
+    "src/index.ts"
+  ]
+}

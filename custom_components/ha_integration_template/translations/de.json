@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Referenzsensor einrichten",
+        "description": "Wähle einen numerischen Sensor für das lesende Beispiel.",
+        "data": {
+          "name": "Name",
+          "source_entity": "Quellsensor"
+        }
+      }
+    },
+    "error": {
+      "missing_source": "Wähle einen vorhandenen Sensor.",
+      "recursive_source": "Wähle keinen Sensor dieser Integration.",
+      "not_numeric": "Wähle einen numerischen Sensor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Quelle ändern",
+        "data": {
+          "source_entity": "Quellsensor"
+        }
+      }
+    },
+    "error": {
+      "missing_source": "Wähle einen vorhandenen Sensor.",
+      "recursive_source": "Wähle keinen Sensor dieser Integration.",
+      "not_numeric": "Wähle einen numerischen Sensor."
+    }
+  }
+}

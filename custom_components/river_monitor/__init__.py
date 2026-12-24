@@ -20,7 +20,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         [StaticPathConfig(FRONTEND_URL, str(path), False),
          StaticPathConfig("/river-monitor/switzerland.svg", str(path.with_name("switzerland.svg")), False)]
     )
-    add_extra_js_url(hass, FRONTEND_URL + "?v=1.3.0")
+    add_extra_js_url(hass, FRONTEND_URL + "?v=1.3.1")
     return True
 
 

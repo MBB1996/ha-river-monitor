@@ -150,7 +150,7 @@ class RiverCard extends HTMLElement {
     if (signature===this.signature) return;
     this.signature=signature;
     this.rows=rows;
-    const attrs = Object.values(rows)[0]?.attributes;
+    const attrs = Object.values(rows).find(r=>r.attributes.river_monitor_id)?.attributes;
     const thermometer = attrs?.river_temperature_site;
     const title = config.name || attrs?.river_name || "River Monitor";
     const show = (key:string) => {
@@ -202,7 +202,7 @@ class RiverCard extends HTMLElement {
     }
     if (rows.danger) {
       const link = document.createElement("a");
-      link.href = "https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen/"+encodeURIComponent(attrs.river_station);
+      link.href = "https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/"+encodeURIComponent(attrs.river_station);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = (rows.danger.attributes.friendly_name || "BAFU")+" · "+show("danger")+" ↗";
@@ -217,7 +217,7 @@ class RiverCard extends HTMLElement {
       const line = document.createElement("div");
       const value = document.createElement("b");
       value.textContent = show(key);
-      line.append(row.attributes.friendly_name || key,value);
+      line.append((row.attributes.friendly_name || key).replace(title+" ",""),value);
       details.append(line);
     }
     details.parentElement!.hidden = !details.childElementCount;

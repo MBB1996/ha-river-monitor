@@ -38,7 +38,16 @@ def temp_station(config):
         return choice
     if number == "2099":
         return "letten"
-    return PROXIES.get(number, number)
+    if number in PROXIES:
+        return PROXIES[number]
+    gauge = SNAPSHOT.get(number)
+    if not gauge or gauge.get("temp"):
+        return number
+    candidates = [(math.hypot(row["x"] - gauge["x"], row["y"] - gauge["y"]), key)
+                  for key, row in SNAPSHOT.items()
+                  if row.get("temp") and row["river"] == gauge["river"]]
+    distance, nearest_id = min(candidates, default=(math.inf, number))
+    return nearest_id if distance <= 15000 else number
 
 
 def temp_label(config):
@@ -47,6 +56,8 @@ def temp_label(config):
     number = temp_station(config)
     if number == "letten":
         return "Letten"
+    if number != config["station"] and number in SNAPSHOT:
+        return f"{label(SNAPSHOT[number])} ({number})"
     return SNAPSHOT.get(number, {}).get("site") or config.get("metadata", {}).get("site", number)
 
 

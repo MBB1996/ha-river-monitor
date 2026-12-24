@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+Complete automatic temperature selection, editable station references, acceptance tests and source catalogue.
+
 ## 0.9.0
 
 Add local brand icons, French and Italian translations, station details and trends.

@@ -24,12 +24,14 @@ CATALOGUE = """
 async def graphql(hass, query, variables=None):
     """Do not block device startup on a failed provider."""
     try:
-        async with asyncio.timeout(12):
+        async with asyncio.timeout(10):
             async with async_get_clientsession(hass).post(
                 ENDPOINT, json={"query": query, "variables": variables or {}}
             ) as response:
                 response.raise_for_status()
                 payload = await response.json(content_type=None)
+                if payload.get("errors"):
+                    _LOGGER.debug("FOEN returned GraphQL errors for %s", query.strip().split("{")[0])
                 return payload.get("data") or {}
     except (TimeoutError, ClientError, ValueError, AttributeError) as exc:
         _LOGGER.debug("FOEN request unavailable (%s)", type(exc).__name__)

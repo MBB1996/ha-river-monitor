@@ -40,7 +40,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     thermometer = temp_station(config)
     if station == thermometer:
         network_keys.add("temperature")
-    remote = station != "local" 
+    remote = station != "local"
     coordinator = DataUpdateCoordinator(hass, _LOGGER, name=entry.title, config_entry=entry)
     observation = {}
     temperature = None
@@ -80,18 +80,21 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async def refresh(now=None):
         nonlocal observation
         if remote:
-            observation = await fetch_gauge(hass, station)
+            fresh = await fetch_gauge(hass, station)
             missing = network_keys - sources.keys()
-            if any(observation.get(key) is None for key in missing):
+            if any(fresh.get(key) is None for key in missing):
                 fallback = await live(hass, station)
                 for key in missing:
-                    if observation.get(key) is None:
-                        observation[key] = fallback.get(key)
+                    if fresh.get(key) is None:
+                        fresh[key] = fallback.get(key)
+        else:
+            fresh = {}
         if station != "local" and thermometer not in (station, "letten") and "temperature" not in sources:
             other = await fetch_gauge(hass, thermometer)
             if other.get("temperature") is None:
                 other = await live(hass, thermometer)
-            observation["temperature"] = other.get("temperature")
+            fresh["temperature"] = other.get("temperature")
+        observation = fresh
         update()
 
     async def refresh_temperature(now=None):
@@ -138,6 +141,7 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
         self._attr_native_unit_of_measurement = UNITS[key]
         config = normalise(entry.options or entry.data)
         self._attr_extra_state_attributes = {
+            "river_temperature_station": None if config.get("temperature") else temp_station(config),
             "river_profile": config.get("profile"),
             "river_reference": config.get("level_ref"),
             "river_period": (NORMALS.get(config["station"], {}).get("period") if key == "flow_mean"

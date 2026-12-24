@@ -3,6 +3,7 @@ import math
 import re
 
 from .bafu_snapshot import SNAPSHOT
+from .profiles import PROFILES
 
 # Explicit proxy locations for the four original stations without a thermometer.
 PROXIES = {"2289": "2613", "2020": "2068", "2087": "2056", "2011": "2009"}
@@ -69,3 +70,15 @@ def nearest(items, latitude, longitude):
     north = 1200147.07 + 308807.95*a + 3745.25*b*b + 76.63*a*a - 194.56*b*b*a + 119.79*a**3
     return sorted((math.hypot(east-row["x"], north-row["y"])/1000, key)
                   for key, row in items.items() if row.get("x") and row.get("y"))[:12]
+
+
+def station_profile(number, metadata):
+    """Keep a relocated gauge from silently reusing its old survey."""
+    profile = PROFILES.get(number)
+    if profile is None:
+        return None
+    if metadata.get("x") is None or metadata.get("y") is None:
+        return None
+    if math.hypot(metadata["x"] - profile["gauge_x"], metadata["y"] - profile["gauge_y"]) > 3:
+        return None
+    return dict(profile)

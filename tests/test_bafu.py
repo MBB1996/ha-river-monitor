@@ -11,8 +11,9 @@ pkg.__path__ = [str(Path(__file__).resolve().parents[1] / "custom_components/riv
 sys.modules["test_gauge"] = pkg
 from test_gauge.catalogue import SNAPSHOT, temp_station, nearest, merge_catalogue, label
 from test_gauge.climate import NORMALS
-from test_gauge.logic import changes, closest_section, match_bed, monthly, parse_observation
+from test_gauge.logic import changes, calculate, monthly, parse_observation
 from test_gauge.stations import reference
+from test_gauge.catalogue import station_profile, PROFILES
 
 
 class BafuTests(unittest.TestCase):
@@ -37,17 +38,31 @@ class BafuTests(unittest.TestCase):
         self.assertEqual(items["2999"]["x"], 2600000)
         self.assertNotIn("2999", SNAPSHOT)
 
-    def test_profile(self):
-        gauge = dict(x=2600000, y=1200000, river="Aare", elevation=505)
-        point = dict(easting=2600030, northing=1200000, riverName="Aare",
-                     gwlNo="1", gewissAddress=100, surveyDate="2024-01-31")
-        self.assertIsNone(closest_section([dict(point, riverName="B"), dict(point,easting=2600051)],gauge))
-        self.assertIsNone(closest_section([point, dict(point,gwlNo="2")], gauge))
-        section = closest_section([point],gauge)
-        self.assertIsNone(match_bed(section,[dict(point,surveyDate="2020",meanBedLevel=450)]))
-        profile = match_bed(section,[dict(point,meanBedLevel=499.2)])
-        self.assertEqual(reference(dict(method="profile",profile=profile)),499.2)
-        self.assertEqual(reference(dict(method="datum",profile=profile,datum=460)),460)
+    def test_bundled_profiles(self):
+        self.assertEqual(len(PROFILES), 65)
+        self.assertEqual(len(PROFILES.keys() & SNAPSHOT.keys()), 64)
+        self.assertEqual(sum(p["lowest"] is not None for p in PROFILES.values()), 61)
+        for n, bed in PROFILES.items():
+            self.assertGreater(bed["datum"], 0)
+            self.assertLessEqual(bed["distance"], 50)
+            self.assertIsNone(station_profile(n, {"x": 0, "y": 0}))
+            if n in SNAPSHOT:
+                self.assertEqual(station_profile(n, SNAPSHOT[n]), bed)
+            for key, method in (("datum", "profile"), ("lowest", "profile_low")):
+                if bed[key] is None:
+                    continue
+                datum = reference(dict(method=method, profile=bed))
+                self.assertEqual(datum, bed[key])
+                self.assertEqual(calculate({"level":datum+1.25}, datum, surveyed=True)["depth"],125)
+                self.assertIsNone(calculate({"level":datum-0.1}, datum, surveyed=True)["depth"])
+                self.assertIsNone(calculate({}, datum, surveyed=True)["depth"])
+            if bed["lowest"] is not None:
+                self.assertLessEqual(bed["lowest"], bed["datum"])
+        for n in ("2020", "2469", "2418", "2156", "2043"):
+            self.assertNotIn(n, PROFILES)
+        self.assertEqual(PROFILES["2099"]["datum"],398.59)
+        self.assertEqual(reference(dict(method="werd",station="2099")),398.8)
+        self.assertEqual(reference(dict(method="datum",datum=450)),450)
 
     def test_archive(self):
         rows = [dict(parameterName="W", timestamp=f"{y}-12-31T23:00:00Z", value=y-2000)

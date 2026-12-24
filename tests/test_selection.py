@@ -29,7 +29,7 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
                                    SelectSelectorMode=SimpleNamespace(DROPDOWN="dropdown"))
         modules = {
             "selection": module("selection", __path__=[str(package)]),
-            "selection.public_data": module("selection.public_data", get_catalogue=AsyncMock(), survey=AsyncMock(return_value=None)),
+            "selection.public_data": module("selection.public_data", get_catalogue=AsyncMock()),
             "homeassistant": module("homeassistant", config_entries=SimpleNamespace(ConfigFlow=Flow, OptionsFlow=Flow)),
             "homeassistant.core": module("homeassistant.core", callback=identity),
             "homeassistant.helpers": module("homeassistant.helpers", entity_registry=None, selector=selector),
@@ -56,3 +56,13 @@ class SelectionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(form["step_id"], "method")
             self.assertEqual(flow.station, "2135")
             self.assertNotIn("location", flow.metadata)
+
+            for number, default in (("2016", "profile"), ("2099", "werd"), ("2086", "profile_low"),
+                                    ("2418", "off"), ("2113", "off")):
+                form = await flow.async_step_user({"station":number})
+                self.assertEqual(next(iter(form["data_schema"])), ("method", default))
+            flow.previous = {"method":"off"}
+            flow.station = "2016"
+            flow.metadata = SNAPSHOT["2016"]
+            form = await flow.async_step_method()
+            self.assertEqual(next(iter(form["data_schema"])), ("method", "off"))

@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "When available, BAFU shows the mean bed elevation, survey date and profile distance within 50 m. Choose a known reference elevation to override it. Station elevation is informational.",
+        "description": "BAFU shows the bed elevation, survey date and distance. Choose the mean bed or the lowest surveyed bed point where available. Both depths are estimates. Choose a known reference elevation to override the value.",
         "data": {
           "method": "Depth method"
         }
@@ -67,7 +67,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "When available, BAFU shows the mean bed elevation, survey date and profile distance within 50 m. Choose a known reference elevation to override it. Station elevation is informational.",
+        "description": "BAFU shows the bed elevation, survey date and distance. Choose the mean bed or the lowest surveyed bed point where available. Both depths are estimates. Choose a known reference elevation to override the value.",
         "data": {
           "method": "Depth method"
         }

@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "Se disponibile, la voce BAFU indica il fondo medio, la data e la distanza dal profilo (massimo 50 m). Scegliere un riferimento noto per sostituirlo. La quota della stazione è informativa.",
+        "description": "BAFU mostra quota del fondo, data e distanza del profilo. Scegli il fondo medio o il punto più basso rilevato, se disponibile. Le profondità sono stime. Per modificare il valore, scegli una quota nota.",
         "data": {
           "method": "Calcolo della profondità"
         }
@@ -67,7 +67,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "Se disponibile, la voce BAFU indica il fondo medio, la data e la distanza dal profilo (massimo 50 m). Scegliere un riferimento noto per sostituirlo. La quota della stazione è informativa.",
+        "description": "BAFU mostra quota del fondo, data e distanza del profilo. Scegli il fondo medio o il punto più basso rilevato, se disponibile. Le profondità sono stime. Per modificare il valore, scegli una quota nota.",
         "data": {
           "method": "Calcolo della profondità"
         }

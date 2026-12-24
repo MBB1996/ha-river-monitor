@@ -36,6 +36,8 @@ def reference(config):
     method = config["method"]
     if method == "werd" and config["station"] == "2099":
         return 398.8
+    if method == "profile_low":
+        return config["profile"]["lowest"]
     if method == "profile":
         return config["profile"]["datum"]
     if method == "datum":

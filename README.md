@@ -64,12 +64,19 @@ See the [station directory](docs/STATIONS.md) for station elevations, automatic 
 
 ## Water level and depth
 
+See [depth coverage by station](docs/DEPTH.md) for all 188 built-in gauges plus Inn–Martina (2067) from the online catalogue. The **Depth** label identifies a preset in the station list. Version 1.1.0 bundles 65 profiles from the Federal Office for the Environment (FOEN), [River survey](https://data.bafu.admin.ch/dataproduct-water-river-profile), 12 August 2026 archive. No survey download is needed at setup. Current water levels are still required.
+
+**Upgrading from 1.0.x** — Existing entries retain their previous method. Open **Settings → Devices & services → River Monitor → Configure** for each entry, select the BAFU reference and save. Keep Werdhölzli for the original Limmat model. Start a separate entry if you want to compare both methods without mixing their histories.
+
+The reference is subtracted from the absolute water level. The result in centimetres estimates depth at the selected reference. When the water is below a surveyed reference the estimate is unavailable, as water can remain in a deeper channel. The estimates are not suitable for navigation or swimming decisions. Three profiles (2067, 2113, 2623) may need a local water level sensor. The integration skips new assignments if a gauge has moved more than 3 m from the reviewed coordinates.
+
 The gauge reports the water surface elevation in metres above sea level. Station elevation is informational. Changing it has no effect on calculated depth.
 
 | Method | How it works |
 | --- | --- |
 | Readings only | Shows available readings without a depth estimate. |
 | FOEN survey (BAFU) | Uses a [surveyed mean riverbed elevation](https://data.bafu.admin.ch/dataproduct-water-river-profile) when a matching cross-section has a survey point within 50 m. Check the survey date and distance before accepting. |
+| Lowest bed point | Estimates depth above the lowest surveyed point within marked bed boundaries. Available for 61 gauges. It does not indicate safe depth across the channel. |
 | Known reference elevation | Subtracts a manually entered reference elevation from the gauge level. Use the same vertical datum as the gauge. Negative estimates are capped at zero. |
 | Gauge level and known local depth | Uses simultaneous measurements. A reference level of 501.70 m and a local depth of 80 cm yield an estimated depth of 95 cm at 501.85 m. |
 | Local depth sensor | Uses your own sensor directly. An optional second sensor can supply the average depth. |
@@ -96,3 +103,5 @@ Only reported FOEN danger levels from 1 to 5 are displayed. Readings older than 
 Use Node.js 24. Run `npm ci` and `npm run build` in `frontend` and commit the generated module. Run `python scripts/check.py`, `python -m pytest -q` and `node tests/card.mjs` from the repository root.
 
 The code is distributed under the [MIT licence](LICENSE). Source data remain subject to the providers’ terms. River Monitor is an independent community project.
+
+To reproduce the packaged profiles, download the archive linked in [depth coverage](docs/DEPTH.md) and run `python scripts/build_depth.py /path/to/archive.zip`. The script checks the archive digest before rebuilding the table and station report.

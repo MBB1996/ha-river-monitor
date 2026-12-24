@@ -93,38 +93,3 @@ async def history(hass, station, year):
     rows = ((result.get("water") or {}).get("observations") or {}).get("data_1month_mean") or []
     from .logic import monthly
     return monthly(rows, year)
-
-
-async def survey(hass, item):
-    """Use the coordinates of a public gauge only. Match a single survey campaign."""
-    from .logic import closest_section, match_bed
-    if not item.get("x") or not item.get("y"):
-        return None
-    x, y = item["x"], item["y"]
-    query = """
-    query Profiles($w:Float!, $e:Float!, $s:Float!, $n:Float!) {
-      water { CATEGORY {
-        cross_sections(where:{easting:{_gte:$w,_lt:$e},northing:{_gte:$s,_lt:$n}}) {
-          riverName gwlNo gewissAddress surveyDate easting northing
-        }
-      } }
-    }"""
-    for category in ("river_profile", "river_profiles"):
-        result = await graphql(hass, query.replace("CATEGORY", category),
-                               {"w": x-51, "e": x+51, "s": y-51, "n": y+51})
-        group = (result.get("water") or {}).get(category)
-        if group is not None:
-            break
-    point = closest_section((group or {}).get("cross_sections") or [], item)
-    if not point:
-        return None
-    result = await graphql(hass, """
-    query Bed($g:String!, $a:Int!) {
-      water { CATEGORY {
-        longitudinal_profiles(where:{gwlNo:{_eq:$g},gewissAddress:{_eq:$a}}) {
-          gwlNo gewissAddress surveyDate meanBedLevel
-        }
-      } }
-    }""".replace("CATEGORY", category), {"g": point["gwlNo"], "a": point["gewissAddress"]})
-    group = (result.get("water") or {}).get(category) or {}
-    return match_bed(point, group.get("longitudinal_profiles") or [])

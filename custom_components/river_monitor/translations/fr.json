@@ -1,0 +1,157 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cours d’eau et station",
+        "description": "Ajouter une entrée par site. La station reste fixe pour préserver l’historique.",
+        "data": {
+          "station": "Station"
+        }
+      },
+      "method": {
+        "title": "{station}",
+        "description": "Si disponible, la ligne BAFU indique le fond moyen, la date et la distance au profil (50 m au maximum). Choisir une référence connue pour le remplacer. L’altitude de la station est indicative.",
+        "data": {
+          "method": "Calcul de la profondeur"
+        }
+      },
+      "site": {
+        "title": "{station}",
+        "description": "Les capteurs locaux ont priorité. Utiliser des mesures simultanées uniquement si les niveaux varient de la même manière. Le nom du site ne modifie pas le modèle.",
+        "data": {
+          "name": "Nom",
+          "level": "Niveau (m)",
+          "flow": "Débit (m³/s)",
+          "temperature": "Température de l’eau (°C)",
+          "depth": "Profondeur (cm)",
+          "average": "Moyenne pluriannuelle (cm)",
+          "datum": "Altitude de référence dans le système de la station (m)",
+          "site": "Site de calcul",
+          "ref_level": "Niveau de référence (m d’altitude)",
+          "ref_depth": "Profondeur simultanée sur place (cm)",
+          "temp_station": "Source de température (vérifier le site)",
+          "height": "Altitude de la station en m (information)",
+          "level_ref": "Niveau de référence en m (vide pour la moyenne mensuelle)"
+        }
+      },
+      "map": {
+        "title": "Choisir un point sur la carte",
+        "description": "Le point sert à la recherche locale et n’est pas conservé.",
+        "data": {
+          "point": "Point de recherche"
+        }
+      },
+      "nearby": {
+        "title": "Stations par distance à vol d’oiseau",
+        "data": {
+          "station": "Station"
+        }
+      }
+    },
+    "error": {
+      "recursive_source": "Choisir un capteur externe à River Monitor.",
+      "missing_source": "Capteur manquant.",
+      "invalid_unit": "Valeur numérique avec unité compatible requise.",
+      "empty": "Saisir un nom."
+    }
+  },
+  "options": {
+    "step": {
+      "method": {
+        "title": "{station}",
+        "description": "Si disponible, la ligne BAFU indique le fond moyen, la date et la distance au profil (50 m au maximum). Choisir une référence connue pour le remplacer. L’altitude de la station est indicative.",
+        "data": {
+          "method": "Calcul de la profondeur"
+        }
+      },
+      "site": {
+        "title": "{station}",
+        "description": "Les capteurs locaux ont priorité. Utiliser des mesures simultanées uniquement si les niveaux varient de la même manière. Le nom du site ne modifie pas le modèle.",
+        "data": {
+          "level": "Niveau (m)",
+          "flow": "Débit (m³/s)",
+          "temperature": "Température de l’eau (°C)",
+          "depth": "Profondeur (cm)",
+          "average": "Moyenne pluriannuelle (cm)",
+          "datum": "Altitude de référence dans le système de la station (m)",
+          "site": "Site de calcul",
+          "ref_level": "Niveau de référence (m d’altitude)",
+          "ref_depth": "Profondeur simultanée sur place (cm)",
+          "temp_station": "Source de température (vérifier le site)",
+          "height": "Altitude de la station en m (information)",
+          "level_ref": "Niveau de référence en m (vide pour la moyenne mensuelle)"
+        }
+      }
+    },
+    "error": {
+      "recursive_source": "Choisir un capteur externe à River Monitor.",
+      "missing_source": "Capteur manquant.",
+      "invalid_unit": "Valeur numérique avec unité compatible requise.",
+      "empty": "Saisir un nom."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "level": {
+        "name": "Niveau"
+      },
+      "flow": {
+        "name": "Débit"
+      },
+      "temperature": {
+        "name": "Température de l’eau"
+      },
+      "depth": {
+        "name": "Profondeur"
+      },
+      "average": {
+        "name": "Moyenne pluriannuelle"
+      },
+      "difference": {
+        "name": "Écart"
+      },
+      "relative": {
+        "name": "Profondeur relative"
+      },
+      "height": {
+        "name": "Altitude de la station"
+      },
+      "datum": {
+        "name": "Référence de profondeur"
+      },
+      "level_mean": {
+        "name": "Niveau de référence"
+      },
+      "level_delta": {
+        "name": "Écart de niveau"
+      },
+      "flow_mean": {
+        "name": "Débit mensuel moyen"
+      },
+      "temp_mean": {
+        "name": "Température mensuelle moyenne"
+      },
+      "level_change_1h": {
+        "name": "Niveau Δ 1 h"
+      },
+      "level_change_6h": {
+        "name": "Niveau Δ 6 h"
+      },
+      "level_change_24h": {
+        "name": "Niveau Δ 24 h"
+      },
+      "flow_change_1h": {
+        "name": "Débit Δ 1 h"
+      },
+      "flow_change_6h": {
+        "name": "Débit Δ 6 h"
+      },
+      "flow_change_24h": {
+        "name": "Débit Δ 24 h"
+      },
+      "danger": {
+        "name": "Degré de danger de crue OFEV"
+      }
+    }
+  }
+}

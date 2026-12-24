@@ -64,6 +64,11 @@ class StationSteps:
             "datum": "Bekannte Bezugshöhe" if de else "Known reference elevation",
             "direct": "Eigener Tiefensensor" if de else "Local depth sensor",
         }
+        language = self.hass.config.language[:2]
+        if language in ("fr", "it"):
+            choices = (["Mesures seules", "Niveau et profondeur connus", "Altitude de référence connue", "Capteur local"]
+                       if language == "fr" else ["Solo misure", "Livello e profondità noti", "Quota nota", "Sensore locale"])
+            methods = dict(zip(methods, choices))
         if self.station == "2099":
             methods["werd"] = "Werdhölzli · 398.80 m"
         self.profile = self.previous.get("profile") or await survey(self.hass, self.metadata)

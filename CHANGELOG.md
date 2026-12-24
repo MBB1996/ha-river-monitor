@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+Add local brand icons, French and Italian translations, station details and trends.
+
 ## 0.8.0
 
 Expose only fresh FOEN flood danger levels from the configured gauge.

@@ -35,7 +35,7 @@ def keys(data, prefix=""):
             yield prefix + key
 
 
-for language in ("en", "de"):
+for language in ("en", "de", "fr", "it"):
     translated = json.loads((translations / f"{language}.json").read_text(encoding="utf-8"))
     assert set(keys(strings)) == set(keys(translated)), f"Incomplete {language} translations"
 assert "frontend" in manifest["dependencies"]

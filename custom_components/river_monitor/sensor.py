@@ -12,7 +12,9 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Coor
 
 from .api import fetch_gauge, fetch_temperature
 from .const import DOMAIN, SOURCE_KEYS, UNITS
-from .stations import STATIONS, normalise, metrics, reference, seasonal
+from .catalogue import SNAPSHOT, label, temp_station, temp_label
+from .public_data import live
+from .stations import normalise, metrics, reference, seasonal
 from .logic import calculate, convert, seasonal_depth
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,13 +32,14 @@ async def async_setup_entry(hass, entry, async_add_entities):
     datum = reference(config)
     keys = metrics(config)
     network_keys = {"level", "flow"}
-    if station in STATIONS and STATIONS[station][1]:
+    thermometer = temp_station(config)
+    if station == thermometer:
         network_keys.add("temperature")
-    remote = station in STATIONS and bool(network_keys - sources.keys())
+    remote = station != "local" and bool(network_keys - sources.keys())
     coordinator = DataUpdateCoordinator(hass, _LOGGER, name=entry.title, config_entry=entry)
     observation = {}
     temperature = None
-    remote_temp = station == "2099" and "temperature" not in sources
+    remote_temp = thermometer == "letten" and "temperature" not in sources
 
     @callback
     def update(event=None):
@@ -55,6 +58,17 @@ async def async_setup_entry(hass, entry, async_add_entities):
         nonlocal observation
         if remote:
             observation = await fetch_gauge(hass, station)
+            missing = network_keys - sources.keys()
+            if any(observation.get(key) is None for key in missing):
+                fallback = await live(hass, station)
+                for key in missing:
+                    if observation.get(key) is None:
+                        observation[key] = fallback.get(key)
+        if station != "local" and thermometer not in (station, "letten") and "temperature" not in sources:
+            other = await fetch_gauge(hass, thermometer)
+            if other.get("temperature") is None:
+                other = await live(hass, thermometer)
+            observation["temperature"] = other.get("temperature")
         update()
 
     async def refresh_temperature(now=None):
@@ -69,7 +83,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entry.async_on_unload(async_track_time_interval(hass, refresh_temperature, timedelta(minutes=15)))
     else:
         await refresh()
-    if remote or seasonal(config):
+    if station != "local":
         entry.async_on_unload(async_track_time_interval(hass, refresh, timedelta(minutes=10)))
     async_add_entities(RiverSensor(coordinator, entry, key) for key in UNITS if key in keys)
 
@@ -89,10 +103,10 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
         config = normalise(entry.options or entry.data)
         self._attr_extra_state_attributes = {
             "river_station": config["station"],
-            "river_label": STATIONS.get(config["station"], ("", False))[0],
+            "river_label": label(config.get("metadata") or SNAPSHOT.get(config["station"], {})),
             "river_site": "Werdhölzli" if config["method"] == "werd" else config.get("site", ""),
             "river_limmat": seasonal(config),
-            "river_letten": config["station"] == "2099" and "temperature" not in config,
+            "river_temperature_site": temp_label(config) if config["station"] != "local" else "",
             "river_modelled": "depth" not in config,
             "river_source": config.get(key) if key in SOURCE_KEYS else None,
             "river_monitor_id": entry.entry_id, "river_metric": key, "river_name": entry.title,

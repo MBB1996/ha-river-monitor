@@ -52,9 +52,9 @@ def seasonal(config):
 def metrics(config):
     station = config["station"]
     keys = {key for key in ("temperature", "level", "flow") if config.get(key)}
-    if station in STATIONS:
+    if station != "local":
         keys.update(("level", "flow"))
-        if station == "2099" or STATIONS[station][1]:
+        if station != "local":
             keys.add("temperature")
     if config["method"] != "off":
         keys.add("depth")
@@ -65,7 +65,7 @@ def metrics(config):
 
 def query(station):
     """Allow only catalogue IDs. Keep the station-specific query small."""
-    if station not in STATIONS:
+    if not (len(station) == 4 and station.startswith("2") and station.isascii() and station.isdigit()):
         raise ValueError("Unknown station")
     return f"""
 PREFIX hd: <https://environment.ld.admin.ch/foen/hydro/dimension/>

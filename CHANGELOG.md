@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+Refresh Swiss stations from FOEN with a bundled fallback and selectable public thermometers.
+
 ## 0.3.1
 
 Handle incomplete observations, missing comparison values and locale changes.

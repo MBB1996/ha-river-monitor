@@ -28,7 +28,8 @@
           "datum": "Lokale Bezugshöhe im Pegelsystem (m)",
           "site": "Tiefenstandort (lokale Bezeichnung)",
           "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
-          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)"
+          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
+          "temp_station": "Temperaturquelle (Messort beachten)"
         }
       }
     },
@@ -60,7 +61,8 @@
           "datum": "Lokale Bezugshöhe im Pegelsystem (m)",
           "site": "Tiefenstandort (lokale Bezeichnung)",
           "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
-          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)"
+          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
+          "temp_station": "Temperaturquelle (Messort beachten)"
         }
       }
     },

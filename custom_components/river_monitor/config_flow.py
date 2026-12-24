@@ -6,7 +6,9 @@ from homeassistant.helpers import entity_registry as er, selector
 
 from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
-from .stations import STATIONS, normalise
+from .stations import normalise
+from .catalogue import SNAPSHOT, label, temp_station, temp_label
+from .public_data import get_catalogue
 
 
 def dropdown(items):
@@ -73,6 +75,7 @@ class StationSteps:
         errors = {}
         if user_input is not None:
             data = {**user_input, "station": self.station, "method": self.method}
+            data["metadata"] = self.metadata
             errors = validate(self.hass, data)
             if not errors:
                 title = data.pop("name", "").strip()
@@ -95,6 +98,12 @@ class StationSteps:
             field("ref_depth", vol.All(vol.Coerce(float), vol.Range(min=0)), True)
         elif self.method == "datum":
             field("datum", vol.Coerce(float), True)
+        if self.station != "local":
+            choices = {"auto": "Auto · " + temp_label({"station": self.station, "metadata": self.metadata}),
+                       self.station: self.label, "letten": "Limmat · Letten"}
+            choices.update({k: f"{label(v)} ({k})" for k, v in sorted(
+                SNAPSHOT.items(), key=lambda t: label(t[1])) if v.get("temp")})
+            fields[vol.Required("temp_station", default=defaults.get("temp_station", "auto"))] = dropdown(choices)
         for key in SOURCE_KEYS:
             if key == "depth" and self.method != "direct":
                 continue
@@ -107,7 +116,7 @@ class StationSteps:
 
     @property
     def label(self):
-        return STATIONS[self.station][0] if self.station in STATIONS else "Home Assistant"
+        return label(self.metadata) or "Home Assistant"
 
 
 class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
@@ -116,9 +125,12 @@ class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         if user_input is not None:
             self.station = user_input["station"]
+            self.metadata = self.items.get(self.station, {})
             self.previous = {}
             return await self.async_step_method()
-        items = {key: f"{name} ({key})" for key, (name, _) in STATIONS.items()}
+        self.items = await get_catalogue(self.hass)
+        items = {key: f"{label(info)} · {info.get('area', '')} ({key})"
+                 for key, info in sorted(self.items.items(), key=lambda t: label(t[1]))}
         items["local"] = "Home Assistant · " + (
             "Eigene Sensoren" if self.hass.config.language.startswith("de") else "Local sensors")
         return self.async_show_form(step_id="user", data_schema=vol.Schema({
@@ -137,4 +149,5 @@ class RiverOptions(StationSteps, config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         self.previous = normalise(self.config_entry.options or self.config_entry.data)
         self.station = self.previous["station"]
+        self.metadata = self.previous.get("metadata") or SNAPSHOT.get(self.station, {})
         return await self.async_step_method()

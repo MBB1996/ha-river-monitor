@@ -17,7 +17,7 @@ class StationTest(unittest.TestCase):
             self.assertIsNone(reference(config))
             self.assertFalse(seasonal(config))
             self.assertNotIn("depth", metrics(config))
-            self.assertEqual("temperature" in metrics(config), temp or station == "2099")
+            self.assertIn("temperature", metrics(config))
             self.assertIn(f"obs:{station} hd:measurementTime", query(station))
             if station != "2099":
                 self.assertNotIn("2099", query(station))

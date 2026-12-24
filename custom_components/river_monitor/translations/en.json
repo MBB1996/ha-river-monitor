@@ -28,7 +28,8 @@
           "datum": "Local reference in gauge elevation system (m)",
           "site": "Depth location (local label)",
           "ref_level": "Gauge level at reference time (m above sea level)",
-          "ref_depth": "Depth at this site at the same time (cm)"
+          "ref_depth": "Depth at this site at the same time (cm)",
+          "temp_station": "Temperature source (check location)"
         }
       }
     },
@@ -60,7 +61,8 @@
           "datum": "Local reference in gauge elevation system (m)",
           "site": "Depth location (local label)",
           "ref_level": "Gauge level at reference time (m above sea level)",
-          "ref_depth": "Depth at this site at the same time (cm)"
+          "ref_depth": "Depth at this site at the same time (cm)",
+          "temp_station": "Temperature source (check location)"
         }
       }
     },

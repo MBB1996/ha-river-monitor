@@ -1,0 +1,50 @@
+"""Offline Swiss station metadata plus live catalogue overlays."""
+import math
+import re
+
+from .bafu_snapshot import SNAPSHOT
+
+# Explicit proxy locations for the four original stations without a thermometer.
+PROXIES = {"2289": "2613", "2020": "2068", "2087": "2056", "2011": "2009"}
+
+
+def label(item):
+    return " · ".join(filter(None, (item.get("river"), item.get("site"))))
+
+
+def merge_catalogue(rows):
+    result = {key: dict(row) for key, row in SNAPSHOT.items()}
+    for row in rows:
+        number = str(row.get("no", ""))
+        if not re.fullmatch(r"2[0-9]{3}", number) or not row.get("riverName"):
+            continue
+        if number not in result and re.search(r"see$|^lac |^lago ", row["riverName"], re.I):
+            continue
+        item = result.setdefault(number, {})
+        item.update(river=row["riverName"], site=row.get("siteName") or item.get("site") or row.get("name") or number)
+        for source, target in (("elevation","elevation"), ("adminName","area"), ("latitude","lat"),
+                               ("longitude","lon"), ("localX","x"), ("localY","y")):
+            if row.get(source) is not None:
+                item[target] = row[source]
+        if item.get("x", 0) < 2_000_000 and item.get("y", 0) > 2_000_000:
+            item["x"], item["y"] = item["y"], item["x"]
+    return result
+
+
+def temp_station(config):
+    number = config["station"]
+    choice = config.get("temp_station", "auto")
+    if choice != "auto":
+        return choice
+    if number == "2099":
+        return "letten"
+    return PROXIES.get(number, number)
+
+
+def temp_label(config):
+    if config.get("temperature"):
+        return ""
+    number = temp_station(config)
+    if number == "letten":
+        return "Letten"
+    return SNAPSHOT.get(number, {}).get("site") or config.get("metadata", {}).get("site", number)

@@ -144,7 +144,7 @@ class RiverCard extends HTMLElement {
     this.signature=signature;
     this.rows=rows;
     const attrs = Object.values(rows)[0]?.attributes;
-    const letten = !!attrs?.river_letten;
+    const thermometer = attrs?.river_temperature_site;
     const title = config.name || attrs?.river_name || "River Monitor";
     const show = (key       ) => {
       const raw = rows[key]?.state;
@@ -162,7 +162,7 @@ class RiverCard extends HTMLElement {
     this.root.querySelector("ha-icon") .setAttribute("icon",primary==="temperature"?"mdi:water-thermometer":"mdi:waves");
     put(".tile strong",show(primary));
     put(".tile small",!attrs ? (de?"Quelle prüfen":"Check source") :
-      names[metrics.indexOf(primary)]+(primary==="temperature" && letten?" · Letten":""));
+      names[metrics.indexOf(primary)]+(primary==="temperature" && thermometer?" · "+thermometer:""));
     const section = this.dialog.querySelector("section") ;
     section.replaceChildren();
     const box = (label       ,value       ,entityId       ) => {
@@ -181,7 +181,7 @@ class RiverCard extends HTMLElement {
     for (const key of ["temperature","depth","flow","level"]) {
       if (rows[key]) {
         const name = key==="depth" && attrs.river_modelled ? (de?"Modellierte Tiefe":"Modelled depth") : names[metrics.indexOf(key)];
-        const suffix = key==="temperature" && letten ? "Letten" : key==="depth" ? attrs.river_site :
+        const suffix = key==="temperature" && thermometer ? thermometer : key==="depth" ? attrs.river_site :
           !rows[key].attributes.river_source ? attrs.river_label?.split(" · ")[1] : "";
         box(name + (suffix ? " · "+suffix : ""),show(key),rows[key].entity_id);
       }

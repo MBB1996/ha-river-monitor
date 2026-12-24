@@ -2,33 +2,73 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configure reference sensor",
-        "description": "Choose a numeric sensor for the read-only example.",
+        "title": "River station",
+        "description": "Limmat queries LINDAS every 10 minutes for unassigned level and flow and Zurich every 15 minutes for temperature, using 398.80 m and 1938–2025 monthly means. Selected sensors override defaults. For other rivers disable Limmat and provide depth or level with a datum.",
         "data": {
           "name": "Name",
-          "source_entity": "Source sensor"
+          "level": "Water level (m)",
+          "flow": "Discharge (m³/s)",
+          "temperature": "Water temperature (°C)",
+          "depth": "Depth (cm)",
+          "average": "Long-term mean (cm)",
+          "limmat": "Limmat – enable BAFU 2099 and seasonal model",
+          "datum": "Riverbed datum (m)"
         }
       }
     },
     "error": {
-      "missing_source": "Select an existing sensor.",
-      "recursive_source": "Do not select a sensor created by this integration.",
-      "not_numeric": "Choose a numeric sensor."
+      "need_depth": "Provide depth or both level and datum.",
+      "recursive_source": "Choose a sensor outside River Monitor.",
+      "missing_source": "Sensor missing.",
+      "invalid_unit": "Expected a number with compatible units."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Change source",
+        "title": "River station",
+        "description": "Limmat queries LINDAS every 10 minutes for unassigned level and flow and Zurich every 15 minutes for temperature, using 398.80 m and 1938–2025 monthly means. Selected sensors override defaults. For other rivers disable Limmat and provide depth or level with a datum.",
         "data": {
-          "source_entity": "Source sensor"
+          "level": "Water level (m)",
+          "flow": "Discharge (m³/s)",
+          "temperature": "Water temperature (°C)",
+          "depth": "Depth (cm)",
+          "average": "Long-term mean (cm)",
+          "limmat": "Limmat – enable BAFU 2099 and seasonal model",
+          "datum": "Riverbed datum (m)"
         }
       }
     },
     "error": {
-      "missing_source": "Select an existing sensor.",
-      "recursive_source": "Do not select a sensor created by this integration.",
-      "not_numeric": "Choose a numeric sensor."
+      "need_depth": "Provide depth or both level and datum.",
+      "recursive_source": "Choose a sensor outside River Monitor.",
+      "missing_source": "Sensor missing.",
+      "invalid_unit": "Expected a number with compatible units."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "level": {
+        "name": "Water level"
+      },
+      "flow": {
+        "name": "Discharge"
+      },
+      "temperature": {
+        "name": "Water temperature"
+      },
+      "depth": {
+        "name": "Depth"
+      },
+      "average": {
+        "name": "Long-term mean"
+      },
+      "difference": {
+        "name": "Difference"
+      },
+      "relative": {
+        "name": "Relative depth"
+      }
     }
   }
 }

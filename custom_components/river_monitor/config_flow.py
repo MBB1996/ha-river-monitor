@@ -1,67 +1,72 @@
-"""UI setup and options flow."""
-from typing import Any
-
+"""Discover the Limmat preset locally and support arbitrary river gauges."""
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.const import CONF_NAME, STATE_UNKNOWN, STATE_UNAVAILABLE
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er, selector
 
-from .const import CONF_SOURCE, DEFAULT_NAME, DOMAIN
-from .logic import parse_numeric
+from .const import DEFAULT_NAME, DOMAIN, PRESET, UNITS
+from .logic import convert, parse_numeric
 
 
-def _schema(source: str | None = None, *, include_name: bool = False) -> vol.Schema:
+def form(flow, step, defaults, errors):
     fields = {}
-    if include_name:
-        fields[vol.Required(CONF_NAME, default=DEFAULT_NAME)] = selector.TextSelector()
-    key = vol.Required(CONF_SOURCE, default=source) if source else vol.Required(CONF_SOURCE)
-    fields[key] = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
-    return vol.Schema(fields)
+    if step == "user":
+        fields[vol.Required("name", default=defaults.get("name", "River Monitor"))] = str
+    fields[vol.Required("limmat", default=defaults.get("limmat", False))] = bool
+    for key in (*PRESET, "datum"):
+        field = vol.Optional(key, description={"suggested_value": defaults[key]} if key in defaults else {})
+        fields[field] = (vol.Coerce(float) if key == "datum" else
+                         selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")))
+    return flow.async_show_form(step_id=step, data_schema=vol.Schema(fields), errors=errors)
 
 
-def _source_error(hass, entity_id: str) -> str | None:
-    state = hass.states.get(entity_id)
-    if not entity_id.startswith("sensor.") or state is None:
-        return "missing_source"
-    registry_entry = er.async_get(hass).async_get(entity_id)
-    if registry_entry is not None and registry_entry.platform == DOMAIN:
-        return "recursive_source"
-    if state.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) and parse_numeric(state.state) is None:
-        return "not_numeric"
-    return None
+def validate(hass, data):
+    errors = {}
+    if not data.get("limmat") and not data.get("depth") and (not data.get("level") or parse_numeric(data.get("datum")) is None):
+        errors["base"] = "need_depth"
+    registry = er.async_get(hass)
+    for key in PRESET:
+        if not (entity_id := data.get(key)):
+            continue
+        item = registry.async_get(entity_id)
+        state = hass.states.get(entity_id)
+        if item and item.platform == DOMAIN:
+            errors[key] = "recursive_source"
+        elif state is None:
+            errors[key] = "missing_source"
+        elif state.state not in ("unknown", "unavailable") and convert(
+            state.state, state.attributes.get("unit_of_measurement"), UNITS[key]
+        ) is None:
+            errors[key] = "invalid_unit"
+    return errors
 
 
-class TemplateConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Create independently configurable entries."""
-
+class RiverFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None):
+    async def async_step_user(self, user_input=None):
+        defaults = {k: v for k, v in PRESET.items() if self.hass.states.get(v)}
+        defaults.update(name=DEFAULT_NAME, limmat=True)
         errors = {}
         if user_input is not None:
-            error = _source_error(self.hass, user_input[CONF_SOURCE])
-            if error is None:
-                name = user_input[CONF_NAME].strip() or DEFAULT_NAME
-                return self.async_create_entry(title=name, data={CONF_SOURCE: user_input[CONF_SOURCE]})
-            errors[CONF_SOURCE] = error
-        return self.async_show_form(step_id="user", data_schema=_schema(include_name=True), errors=errors)
+            errors = validate(self.hass, user_input)
+            if not errors:
+                title = user_input.pop("name").strip() or "River Monitor"
+                return self.async_create_entry(title=title, data=user_input)
+        return form(self, "user", user_input or defaults, errors)
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        return TemplateOptionsFlow()
+        return RiverOptions()
 
 
-class TemplateOptionsFlow(config_entries.OptionsFlow):
-    """Change the source without changing the generated entity identity."""
-
-    async def async_step_init(self, user_input: dict[str, Any] | None = None):
+class RiverOptions(config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        defaults = self.config_entry.options or self.config_entry.data
         errors = {}
-        source = self.config_entry.options.get(CONF_SOURCE, self.config_entry.data[CONF_SOURCE])
         if user_input is not None:
-            error = _source_error(self.hass, user_input[CONF_SOURCE])
-            if error is None:
+            errors = validate(self.hass, user_input)
+            if not errors:
                 return self.async_create_entry(title="", data=user_input)
-            errors[CONF_SOURCE] = error
-        return self.async_show_form(step_id="init", data_schema=_schema(source), errors=errors)
+        return form(self, "init", user_input if user_input is not None else defaults, errors)

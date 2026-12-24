@@ -13,7 +13,7 @@ from test_gauge.catalogue import SNAPSHOT, temp_station, nearest, merge_catalogu
 from test_gauge.climate import NORMALS
 from test_gauge.logic import changes, calculate, monthly, parse_observation
 from test_gauge.stations import reference
-from test_gauge.catalogue import station_profile, PROFILES
+from test_gauge.catalogue import station_profile, PROFILES, CANTONAL, ZH
 
 
 class BafuTests(unittest.TestCase):
@@ -23,14 +23,26 @@ class BafuTests(unittest.TestCase):
         for key, row in SNAPSHOT.items():
             self.assertGreater(row["elevation"], 0)
             thermometer = temp_station({"station": key})
-            if thermometer not in (key, "letten"):
+            if thermometer != key and thermometer not in CANTONAL:
                 self.assertTrue(SNAPSHOT[thermometer]["temp"])
-                self.assertEqual(row["river"], SNAPSHOT[thermometer]["river"])
+                names = {"Birse": "Birs", "Sarine": "Saane"}
+                self.assertEqual(names.get(row["river"], row["river"]), SNAPSHOT[thermometer]["river"])
+            if row.get("temp"):
+                self.assertEqual(key, thermometer)
             for series in ("means", "tmeans"):
                 if series in NORMALS.get(key, {}):
                     self.assertEqual(len(NORMALS[key][series]), 12)
         self.assertEqual(temp_station({"station":"2289", "temp_station":"2135"}), "2135")
         self.assertEqual(temp_station({"station":"2099"}), "letten")
+
+    def test_temperature_coverage(self):
+        self.assertEqual(len(ZH), 25)
+        other = [n for n in SNAPSHOT if temp_station({"station": n}) != n]
+        self.assertEqual(len(other), 35)
+        for n in other:
+            self.assertEqual(temp_station({"station": n, "temp_station": n}), n)
+        for n in ("2305", "2471", "2418"):
+            self.assertEqual(temp_station({"station": n}), n)
 
     def test_search(self):
         self.assertEqual(nearest(SNAPSHOT, 46.938, 7.449)[0][1], "2135")

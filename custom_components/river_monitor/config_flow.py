@@ -7,7 +7,7 @@ from homeassistant.helpers import entity_registry as er, selector
 from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
 from .stations import normalise
-from .catalogue import SNAPSHOT, label, nearest, temp_label, station_profile
+from .catalogue import CANTONAL, EXTRA, SNAPSHOT, label, nearest, temp_label, station_profile
 from .public_data import get_catalogue
 
 
@@ -135,7 +135,10 @@ class StationSteps:
             field("level_ref", vol.Coerce(float))
             field("height", vol.Coerce(float))
             choices = {"auto": "Auto · " + temp_label({"station": self.station, "metadata": self.metadata}),
-                       self.station: self.label, "letten": "Limmat · Letten"}
+                       self.station: self.label}
+            choices.update({k: ("BS · " if k == "bs_weil" else "TG/SH · " if k.startswith("tg_") else "ZH · ") + v
+                            for k, v in CANTONAL.items()})
+            choices.update({k: f"{v} ({k})" for k, v in EXTRA.items()})
             choices.update({k: f"{label(v)} ({k})" for k, v in sorted(
                 SNAPSHOT.items(), key=lambda t: label(t[1])) if v.get("temp")})
             fields[vol.Required("temp_station", default=defaults.get("temp_station", "auto"))] = dropdown(choices)

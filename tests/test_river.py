@@ -53,3 +53,27 @@ class RiverTest(unittest.TestCase):
         self.assertEqual(logic.parse_temperature(row),7.4)
         self.assertIsNone(logic.parse_temperature(row.replace("Letten","Elsewhere")))
         self.assertIsNone(logic.parse_temperature(row.replace("7,4","---")))
+
+
+class TemperatureTest(unittest.TestCase):
+    def test_regional_sources(self):
+        stamp = datetime(2026,12,24,14,10,tzinfo=timezone.utc)
+        table = logic.temperature_table("<tr><td>Töss-Freienstein</td><td>°C</td>"
+            "<td>15:00<br>24.12.2026</td><td>8,4&nbsp;</td></tr>")
+        self.assertEqual(logic.zurich_temperature(table, "Töss-Freienstein", stamp), 8.4)
+        self.assertIsNone(logic.zurich_temperature(table, "Töss", stamp))
+        self.assertIsNone(logic.zurich_temperature(table, "Töss-Freienstein", stamp.replace(hour=17)))
+        data = {"results":[{"endezeitpunkt":"2026-12-24T14:00:00Z", "rus_w_o_s3_te":7.99}]}
+        self.assertEqual(logic.basel_temperature(data, stamp), 7.99)
+        self.assertIsNone(logic.basel_temperature(data, stamp.replace(hour=17)))
+        self.assertIsNone(logic.basel_temperature({"results":[]}, stamp))
+
+    def test_thurgau_surface_layer(self):
+        now = datetime(2026,12,24,14,10,tzinfo=timezone.utc)
+        row = dict(metadata_station_no="F1042", L1_stationparameter_no="WT", L1_ts_unitsymbol="°C",
+                   L1_timestamp="2026-12-24T15:00:00+01:00", L1_ts_value="5.59")
+        self.assertEqual(logic.thurgau_temperature([row], "tg_F1042", now), 5.59)
+        self.assertIsNone(logic.thurgau_temperature([row], "tg_F1043", now))
+        self.assertIsNone(logic.thurgau_temperature([row], "tg_F1042", now.replace(hour=18)))
+        row["L1_stationparameter_no"] = "air"
+        self.assertIsNone(logic.thurgau_temperature([row], "tg_F1042", now))

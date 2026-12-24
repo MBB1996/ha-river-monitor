@@ -14,7 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Coor
 
 from .api import fetch_gauge, fetch_temperature
 from .const import DOMAIN, SOURCE_KEYS, UNITS
-from .catalogue import SNAPSHOT, label, temp_station, temp_label
+from .catalogue import CANTONAL, SNAPSHOT, label, temp_station, temp_label
 from .public_data import live, history
 from .climate import NORMALS
 from .stations import normalise, metrics, reference, seasonal
@@ -48,9 +48,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
     normals = NORMALS.get(station, {})
     thermal = NORMALS.get(thermometer, {})
     archive = {}
-    if thermometer == "letten":
+    if thermometer in CANTONAL:
         keys.discard("temp_mean")
-    remote_temp = thermometer == "letten" and "temperature" not in sources
+    remote_temp = thermometer in CANTONAL and "temperature" not in sources
 
     @callback
     def update(event=None):
@@ -99,7 +99,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async def refresh(now=None):
         nonlocal observation
         fresh = await read_station(station, network_keys - sources.keys()) if remote else {}
-        if station != "local" and thermometer not in (station, "letten") and "temperature" not in sources:
+        if station != "local" and thermometer != station and thermometer not in CANTONAL and "temperature" not in sources:
             other = await read_station(thermometer, {"temperature"})
             fresh["temperature"] = other.get("temperature")
         observation = fresh
@@ -107,7 +107,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     async def refresh_temperature(now=None):
         nonlocal temperature
-        temperature = await fetch_temperature(hass)
+        temperature = await fetch_temperature(hass, thermometer)
         update()
 
     async def refresh_history(now=None):

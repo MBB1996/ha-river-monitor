@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+Expand official temperature sources to 117 built-in gauges and add selectable cantonal readings.
+
 ## 1.1.0
 
 Bundle 65 surveyed depth profiles, including 61 low-point alternatives. Preserve existing methods and document station coverage in docs/DEPTH.md.

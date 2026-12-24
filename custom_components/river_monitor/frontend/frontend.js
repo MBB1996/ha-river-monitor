@@ -187,9 +187,9 @@ class RiverCard extends HTMLElement {
     };
     for (const key of ["temperature","depth","flow","level"]) {
       if (rows[key]) {
-        const name = key==="depth" && attrs.river_modelled ? names[7] : names[metrics.indexOf(key)];
-        const suffix = key==="temperature" && thermometer ? thermometer : key==="depth" ? attrs.river_site :
-          !rows[key].attributes.river_source ? attrs.river_label?.split(" · ")[1] : "";
+        const name = key==="depth" && attrs?.river_modelled ? names[7] : names[metrics.indexOf(key)];
+        const suffix = key==="temperature" && thermometer ? thermometer : key==="depth" ? attrs?.river_site :
+          !rows[key].attributes.river_source ? attrs?.river_label?.split(" · ")[1] : "";
         box(name + (suffix ? " · "+suffix : ""),show(key),rows[key].entity_id);
       }
       if (key==="depth" && rows.average) {
@@ -200,7 +200,7 @@ class RiverCard extends HTMLElement {
         section.append(comparison);
       }
     }
-    if (rows.danger) {
+    if (rows.danger && attrs?.river_station) {
       const link = document.createElement("a");
       link.href = "https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/"+encodeURIComponent(attrs.river_station);
       link.target = "_blank";
@@ -225,7 +225,7 @@ class RiverCard extends HTMLElement {
       const rain = hass.states[config.rain24];
       box(de?"Niederschlag · 24 h":"Rain · 24 h",rain.state+" "+(rain.attributes.unit_of_measurement||""),config.rain24);
     }
-    put("p",[attrs?.river_label,rows.depth && attrs.river_modelled ?
+    put("p",[attrs?.river_label,rows.depth && attrs?.river_modelled ?
       names[8]:""].filter(Boolean).join(" · "));
   }
           async buildCharts() {

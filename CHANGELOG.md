@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+Handle incomplete observations, missing comparison values and locale changes.
+
 ## 0.3.0
 
 Select a Swiss river gauge and a depth location. Adds 12 gauges across eight rivers, readings-only operation, local reference calibration and cards for stations without depth or temperature. Existing Limmat entries retain their identifiers.

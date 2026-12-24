@@ -76,7 +76,7 @@ def parse_observation(text, now):
     for row in rows:
         try:
             stamp = datetime.fromisoformat(row["measurementTime"] or "")
-        except ValueError:
+        except (ValueError, TypeError):
             continue
         if not stamp.tzinfo or not -timedelta(minutes=5) <= now - stamp <= timedelta(hours=2):
             continue

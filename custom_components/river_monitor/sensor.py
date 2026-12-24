@@ -94,7 +94,7 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
             "river_limmat": seasonal(config),
             "river_letten": config["station"] == "2099" and "temperature" not in config,
             "river_modelled": "depth" not in config,
-            "river_source": config.get(key),
+            "river_source": config.get(key) if key in SOURCE_KEYS else None,
             "river_monitor_id": entry.entry_id, "river_metric": key, "river_name": entry.title,
         }
 

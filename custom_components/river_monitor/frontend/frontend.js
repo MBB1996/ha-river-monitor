@@ -139,7 +139,7 @@ class RiverCard extends HTMLElement {
       if (metrics.includes(key) && (id ? state.attributes.river_monitor_id===id :
           device && hass.entities?.[state.entity_id]?.device_id===device)) rows[key]=state;
     }
-    const signature = JSON.stringify([rows,config,de,config.rain24 && hass.states[config.rain24]]);
+    const signature = JSON.stringify([rows,config,hass.language,config.rain24 && hass.states[config.rain24]]);
     if (signature===this.signature) return;
     this.signature=signature;
     this.rows=rows;
@@ -187,7 +187,7 @@ class RiverCard extends HTMLElement {
       }
       if (key==="depth" && rows.average) {
         const comparison = document.createElement("article");
-        const change = Number(rows.relative?.state)-100;
+        const change = show("relative")==="—" ? NaN : Number(rows.relative.state)-100;
         const delta = Number.isFinite(change) ? " ("+(change>0?"+":"")+change+" %)" : "";
         comparison.textContent = names[2]+" "+show("average")+" · "+names[3]+" "+show("difference")+delta+" · "+names[4]+" "+show("relative");
         section.append(comparison);

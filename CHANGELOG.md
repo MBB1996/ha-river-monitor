@@ -1,5 +1,37 @@
 # Changelog
 
+## 1.0.0
+
+Complete automatic temperature selection, editable station references, acceptance tests and source catalogue.
+
+## 0.9.0
+
+Add local brand icons, French and Italian translations, station details and trends.
+
+## 0.8.0
+
+Expose only fresh FOEN flood danger levels from the configured gauge.
+
+## 0.7.0
+
+Compare level and flow over one, six and 24 hours per device.
+
+## 0.6.0
+
+Add historical monthly means, surveyed bed lookup and editable elevation and level references.
+
+## 0.5.0
+
+Select a point on a map and choose among the twelve closest gauges.
+
+## 0.4.0
+
+Refresh Swiss stations from FOEN with a bundled fallback and selectable public thermometers.
+
+## 0.3.1
+
+Handle incomplete observations, missing comparison values and locale changes.
+
 ## 0.3.0
 
 Select a Swiss river gauge and a depth location. Adds 12 gauges across eight rivers, readings-only operation, local reference calibration and cards for stations without depth or temperature. Existing Limmat entries retain their identifiers.

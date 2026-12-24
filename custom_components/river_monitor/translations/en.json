@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "Choose readings only if no calibration is available. The Werdhölzli model applies only to that site.",
+        "description": "When available, BAFU shows the mean bed elevation, survey date and profile distance within 50 m. Choose a known reference elevation to override it. Station elevation is informational.",
         "data": {
           "method": "Depth method"
         }
@@ -28,7 +28,23 @@
           "datum": "Local reference in gauge elevation system (m)",
           "site": "Depth location (local label)",
           "ref_level": "Gauge level at reference time (m above sea level)",
-          "ref_depth": "Depth at this site at the same time (cm)"
+          "ref_depth": "Depth at this site at the same time (cm)",
+          "temp_station": "Temperature source (check location)",
+          "height": "Station elevation in m (information only)",
+          "level_ref": "Reference level in m (empty for monthly mean)"
+        }
+      },
+      "map": {
+        "title": "Choose a point on the map",
+        "description": "The point is used only for local search and is discarded.",
+        "data": {
+          "point": "Search point"
+        }
+      },
+      "nearby": {
+        "title": "Stations by straight-line distance",
+        "data": {
+          "station": "Station"
         }
       }
     },
@@ -43,7 +59,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "Choose readings only if no calibration is available. The Werdhölzli model applies only to that site.",
+        "description": "When available, BAFU shows the mean bed elevation, survey date and profile distance within 50 m. Choose a known reference elevation to override it. Station elevation is informational.",
         "data": {
           "method": "Depth method"
         }
@@ -60,7 +76,10 @@
           "datum": "Local reference in gauge elevation system (m)",
           "site": "Depth location (local label)",
           "ref_level": "Gauge level at reference time (m above sea level)",
-          "ref_depth": "Depth at this site at the same time (cm)"
+          "ref_depth": "Depth at this site at the same time (cm)",
+          "temp_station": "Temperature source (check location)",
+          "height": "Station elevation in m (information only)",
+          "level_ref": "Reference level in m (empty for monthly mean)"
         }
       }
     },
@@ -93,6 +112,45 @@
       },
       "relative": {
         "name": "Relative depth"
+      },
+      "height": {
+        "name": "Station elevation"
+      },
+      "datum": {
+        "name": "Depth datum"
+      },
+      "level_mean": {
+        "name": "Reference level"
+      },
+      "level_delta": {
+        "name": "Level deviation"
+      },
+      "flow_mean": {
+        "name": "Monthly mean discharge"
+      },
+      "temp_mean": {
+        "name": "Monthly mean temperature"
+      },
+      "level_change_1h": {
+        "name": "Level Δ 1 h"
+      },
+      "level_change_6h": {
+        "name": "Level Δ 6 h"
+      },
+      "level_change_24h": {
+        "name": "Level Δ 24 h"
+      },
+      "flow_change_1h": {
+        "name": "Discharge Δ 1 h"
+      },
+      "flow_change_6h": {
+        "name": "Discharge Δ 6 h"
+      },
+      "flow_change_24h": {
+        "name": "Discharge Δ 24 h"
+      },
+      "danger": {
+        "name": "FOEN flood danger level"
       }
     }
   }

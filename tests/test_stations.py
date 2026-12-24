@@ -17,7 +17,7 @@ class StationTest(unittest.TestCase):
             self.assertIsNone(reference(config))
             self.assertFalse(seasonal(config))
             self.assertNotIn("depth", metrics(config))
-            self.assertEqual("temperature" in metrics(config), temp or station == "2099")
+            self.assertIn("temperature", metrics(config))
             self.assertIn(f"obs:{station} hd:measurementTime", query(station))
             if station != "2099":
                 self.assertNotIn("2099", query(station))
@@ -32,18 +32,18 @@ class StationTest(unittest.TestCase):
     def test_pair(self):
         config = dict(station="2135", method="pair", ref_level=501.70, ref_depth=80)
         self.assertEqual(calculate({"level":501.85}, reference(config))["depth"],95)
-        self.assertNotIn("average",metrics(config))
+        self.assertIn("average",metrics(config))
         self.assertIsNone(calculate({"level":None}, reference(config))["depth"])
         self.assertEqual(calculate({"level":500}, reference(config))["depth"],0)
 
     def test_previous_layout(self):
         data = normalise({"limmat":True})
-        self.assertEqual(len(metrics(data)),7)
+        self.assertTrue({"level","flow","temperature","depth","average","relative","difference"} <= metrics(data))
         self.assertEqual(reference(data),398.80)
         self.assertTrue(seasonal(data))
         custom = normalise({"limmat":False,"level":"sensor.stage","datum":433.1})
         self.assertEqual(reference(custom),433.1)
-        self.assertEqual(metrics(custom),{"level","depth"})
+        self.assertEqual(metrics(custom),{"level","depth","datum"})
         self.assertFalse(seasonal(custom))
 
     def test_temperature(self):

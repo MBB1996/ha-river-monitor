@@ -19,7 +19,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths(
         [StaticPathConfig(FRONTEND_URL, str(path), False)]
     )
-    add_extra_js_url(hass, FRONTEND_URL + "?v=0.3.0")
+    add_extra_js_url(hass, FRONTEND_URL + "?v=1.0.0")
     return True
 
 

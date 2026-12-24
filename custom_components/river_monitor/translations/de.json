@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "Wie soll die Tiefe bestimmt werden? Ohne lokale Kalibrierung «Nur Messwerte» wählen. Werdhölzli verwendet die lokale Limmat-Kalibrierung.",
+        "description": "BAFU zeigt die mittlere Sohle, das Messdatum und den Profilabstand bis 50 m, sofern verfügbar. Zum Überschreiben Bezugshöhe wählen. Die Stationshöhe dient nur zur Information.",
         "data": {
           "method": "Tiefenbestimmung"
         }
@@ -28,7 +28,23 @@
           "datum": "Lokale Bezugshöhe im Pegelsystem (m)",
           "site": "Tiefenstandort (lokale Bezeichnung)",
           "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
-          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)"
+          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
+          "temp_station": "Temperaturquelle (Messort beachten)",
+          "height": "Stationshöhe in m ü. M. (Information)",
+          "level_ref": "Referenzpegel in m ü. M. (leer für Monatsmittel)"
+        }
+      },
+      "map": {
+        "title": "Ort auf der Karte wählen",
+        "description": "Der Punkt dient nur zur lokalen Suche und wird nicht gespeichert.",
+        "data": {
+          "point": "Suchpunkt"
+        }
+      },
+      "nearby": {
+        "title": "Messstationen nach Luftlinie",
+        "data": {
+          "station": "Station"
         }
       }
     },
@@ -43,7 +59,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "Wie soll die Tiefe bestimmt werden? Ohne lokale Kalibrierung «Nur Messwerte» wählen. Werdhölzli verwendet die lokale Limmat-Kalibrierung.",
+        "description": "BAFU zeigt die mittlere Sohle, das Messdatum und den Profilabstand bis 50 m, sofern verfügbar. Zum Überschreiben Bezugshöhe wählen. Die Stationshöhe dient nur zur Information.",
         "data": {
           "method": "Tiefenbestimmung"
         }
@@ -60,7 +76,10 @@
           "datum": "Lokale Bezugshöhe im Pegelsystem (m)",
           "site": "Tiefenstandort (lokale Bezeichnung)",
           "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
-          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)"
+          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
+          "temp_station": "Temperaturquelle (Messort beachten)",
+          "height": "Stationshöhe in m ü. M. (Information)",
+          "level_ref": "Referenzpegel in m ü. M. (leer für Monatsmittel)"
         }
       }
     },
@@ -93,6 +112,45 @@
       },
       "relative": {
         "name": "Relativ zum Mittel"
+      },
+      "height": {
+        "name": "Stationshöhe"
+      },
+      "datum": {
+        "name": "Bezugshöhe Tiefe"
+      },
+      "level_mean": {
+        "name": "Referenzpegel"
+      },
+      "level_delta": {
+        "name": "Pegelabweichung"
+      },
+      "flow_mean": {
+        "name": "Monatsmittel Abfluss"
+      },
+      "temp_mean": {
+        "name": "Monatsmittel Temperatur"
+      },
+      "level_change_1h": {
+        "name": "Pegel Δ 1 h"
+      },
+      "level_change_6h": {
+        "name": "Pegel Δ 6 h"
+      },
+      "level_change_24h": {
+        "name": "Pegel Δ 24 h"
+      },
+      "flow_change_1h": {
+        "name": "Abfluss Δ 1 h"
+      },
+      "flow_change_6h": {
+        "name": "Abfluss Δ 6 h"
+      },
+      "flow_change_24h": {
+        "name": "Abfluss Δ 24 h"
+      },
+      "danger": {
+        "name": "BAFU Hochwasser-Gefahrenstufe"
       }
     }
   }

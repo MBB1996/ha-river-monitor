@@ -36,6 +36,8 @@ def reference(config):
     method = config["method"]
     if method == "werd" and config["station"] == "2099":
         return 398.8
+    if method == "profile":
+        return config["profile"]["datum"]
     if method == "datum":
         return config["datum"]
     if method == "pair":
@@ -52,29 +54,32 @@ def seasonal(config):
 def metrics(config):
     station = config["station"]
     keys = {key for key in ("temperature", "level", "flow") if config.get(key)}
-    if station in STATIONS:
-        keys.update(("level", "flow"))
-        if station == "2099" or STATIONS[station][1]:
-            keys.add("temperature")
+    if station != "local":
+        keys.update(("danger", "level", "flow", "temperature", "height", "level_mean", "level_delta", "flow_mean"))
+        if not config.get("temperature") and config.get("temp_station", "auto" if station != "2099" else "letten") != "letten":
+            keys.add("temp_mean")
+    if reference(config) is not None:
+        keys.add("datum")
     if config["method"] != "off":
         keys.add("depth")
-        if seasonal(config) or config.get("average"):
+        if seasonal(config) or config.get("average") or (station != "local" and reference(config) is not None):
             keys.update(("average", "relative", "difference"))
     return keys
 
 
 def query(station):
     """Allow only catalogue IDs. Keep the station-specific query small."""
-    if station not in STATIONS:
+    if not (len(station) == 4 and station.startswith("2") and station.isascii() and station.isdigit()):
         raise ValueError("Unknown station")
     return f"""
 PREFIX hd: <https://environment.ld.admin.ch/foen/hydro/dimension/>
 PREFIX obs: <https://environment.ld.admin.ch/foen/hydro/river/observation/>
-SELECT ?measurementTime ?discharge ?waterLevel ?waterTemperature
+SELECT ?measurementTime ?discharge ?waterLevel ?waterTemperature ?dangerLevel
 WHERE {{
   obs:{station} hd:measurementTime ?measurementTime .
   OPTIONAL {{ obs:{station} hd:discharge ?discharge . }}
   OPTIONAL {{ obs:{station} hd:waterLevel ?waterLevel . }}
+  OPTIONAL {{ obs:{station} hd:dangerLevel ?dangerLevel . }}
   OPTIONAL {{ obs:{station} hd:waterTemperature ?waterTemperature . }}
 }}
 """

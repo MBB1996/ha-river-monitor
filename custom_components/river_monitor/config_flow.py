@@ -6,7 +6,9 @@ from homeassistant.helpers import entity_registry as er, selector
 
 from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
-from .stations import STATIONS, normalise
+from .stations import normalise
+from .catalogue import SNAPSHOT, label, nearest, temp_label
+from .public_data import get_catalogue, survey
 
 
 def dropdown(items):
@@ -26,7 +28,7 @@ def validate(hass, data):
     for key in ("site", "name"):
         if key in data and not data[key].strip():
             errors[key] = "empty"
-    for key in ("ref_level", "ref_depth", "datum"):
+    for key in ("ref_level", "ref_depth", "datum", "level_ref", "height"):
         if key in data and parse_numeric(data[key]) is None:
             errors[key] = "invalid_unit"
     registry = er.async_get(hass)
@@ -62,9 +64,21 @@ class StationSteps:
             "datum": "Bekannte Bezugshöhe" if de else "Known reference elevation",
             "direct": "Eigener Tiefensensor" if de else "Local depth sensor",
         }
+        language = self.hass.config.language[:2]
+        if language in ("fr", "it"):
+            choices = (["Mesures seules", "Niveau et profondeur connus", "Altitude de référence connue", "Capteur local"]
+                       if language == "fr" else ["Solo misure", "Livello e profondità noti", "Quota nota", "Sensore locale"])
+            methods = dict(zip(methods, choices))
         if self.station == "2099":
             methods["werd"] = "Werdhölzli · 398.80 m"
-        default = self.previous.get("method", "werd" if self.station == "2099" else "off")
+        self.profile = self.previous.get("profile") or await survey(self.hass, self.metadata)
+        if self.profile:
+            bed = self.profile
+            methods["profile"] = f'BAFU · {bed["datum"]} m · {bed["date"]} · Δ {bed["distance"]} m'
+        preferred = "profile" if self.profile else "off"
+        default = self.previous.get("method", "werd" if self.station == "2099" else preferred)
+        if default not in methods:
+            default = preferred
         return self.async_show_form(step_id="method", data_schema=vol.Schema({
             vol.Required("method", default=default): dropdown(methods)
         }), description_placeholders={"station": self.label})
@@ -73,12 +87,21 @@ class StationSteps:
         errors = {}
         if user_input is not None:
             data = {**user_input, "station": self.station, "method": self.method}
+            data["metadata"] = self.metadata
+            if self.method == "profile":
+                data["profile"] = self.profile
+                data["site"] = self.label
             errors = validate(self.hass, data)
             if not errors:
                 title = data.pop("name", "").strip()
                 return self.async_create_entry(title=title, data=data)
 
-        defaults = self.previous if user_input is None else user_input
+        defaults = dict(self.previous if user_input is None else user_input)
+        if self.method == "datum" and self.profile:
+            defaults.setdefault("datum", self.profile["datum"])
+            defaults.setdefault("site", self.label)
+        if "elevation" in self.metadata:
+            defaults.setdefault("height", self.metadata["elevation"])
         fields = {}
 
         def field(key, kind, required=False):
@@ -95,6 +118,14 @@ class StationSteps:
             field("ref_depth", vol.All(vol.Coerce(float), vol.Range(min=0)), True)
         elif self.method == "datum":
             field("datum", vol.Coerce(float), True)
+        if self.station != "local":
+            field("level_ref", vol.Coerce(float))
+            field("height", vol.Coerce(float))
+            choices = {"auto": "Auto · " + temp_label({"station": self.station, "metadata": self.metadata}),
+                       self.station: self.label, "letten": "Limmat · Letten"}
+            choices.update({k: f"{label(v)} ({k})" for k, v in sorted(
+                SNAPSHOT.items(), key=lambda t: label(t[1])) if v.get("temp")})
+            fields[vol.Required("temp_station", default=defaults.get("temp_station", "auto"))] = dropdown(choices)
         for key in SOURCE_KEYS:
             if key == "depth" and self.method != "direct":
                 continue
@@ -107,7 +138,7 @@ class StationSteps:
 
     @property
     def label(self):
-        return STATIONS[self.station][0] if self.station in STATIONS else "Home Assistant"
+        return label(self.metadata) or "Home Assistant"
 
 
 class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
@@ -116,13 +147,36 @@ class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         if user_input is not None:
             self.station = user_input["station"]
+            if self.station == "map":
+                return await self.async_step_map()
+            self.metadata = self.items.get(self.station, {})
             self.previous = {}
             return await self.async_step_method()
-        items = {key: f"{name} ({key})" for key, (name, _) in STATIONS.items()}
+        self.items = await get_catalogue(self.hass)
+        items = {key: f"{label(info)} · {info.get('area', '')} ({key})"
+                 for key, info in sorted(self.items.items(), key=lambda t: label(t[1]))}
+        items = {"map": "Karte / Map / Carte / Mappa", **items}
         items["local"] = "Home Assistant · " + (
             "Eigene Sensoren" if self.hass.config.language.startswith("de") else "Local sensors")
         return self.async_show_form(step_id="user", data_schema=vol.Schema({
             vol.Required("station", default="2099"): dropdown(items)
+        }))
+
+    async def async_step_map(self, user_input=None):
+        if user_input is not None:
+            point = user_input["point"]
+            self.nearby = {k: f"{distance:.1f} km · {label(self.items[k])} ({k})"
+                           for distance, k in nearest(self.items, point["latitude"], point["longitude"])}
+            return await self.async_step_nearby()
+        return self.async_show_form(step_id="map", data_schema=vol.Schema({
+            vol.Required("point"): selector.LocationSelector()
+        }))
+
+    async def async_step_nearby(self, user_input=None):
+        if user_input is not None:
+            return await self.async_step_user(user_input)
+        return self.async_show_form(step_id="nearby", data_schema=vol.Schema({
+            vol.Required("station"): dropdown(self.nearby)
         }))
 
     @staticmethod
@@ -137,4 +191,5 @@ class RiverOptions(StationSteps, config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         self.previous = normalise(self.config_entry.options or self.config_entry.data)
         self.station = self.previous["station"]
+        self.metadata = self.previous.get("metadata") or SNAPSHOT.get(self.station, {})
         return await self.async_step_method()

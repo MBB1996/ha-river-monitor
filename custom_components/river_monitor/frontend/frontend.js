@@ -11,9 +11,13 @@
 
 const tag = "river-monitor-card";
 const metrics = ["temperature","depth","average","difference","relative","flow","level"];
+const extra = ["danger","level_mean","level_delta","flow_mean","temp_mean","height","datum",
+  ...[1,6,24].flatMap(h=>["level_change_"+h+"h","flow_change_"+h+"h"])];
 const labels = {
-  de: ["Temperatur","Tiefe","Langzeitmittel","Abweichung","Relativ","Abfluss","Pegel"],
-  en: ["Temperature","Depth","Long-term mean","Difference","Relative","Discharge","Level"]
+  fr: ["Température","Profondeur","Moyenne","Écart","Relatif","Débit","Niveau","Profondeur estimée","Estimation locale, sans seuil d’alerte."],
+  it: ["Temperatura","Profondità","Media","Scarto","Relativo","Portata","Livello","Profondità stimata","Stima locale, senza soglia di allerta."],
+  de: ["Temperatur","Tiefe","Langzeitmittel","Abweichung","Relativ","Abfluss","Pegel","Modellierte Tiefe","Lokale Schätzung, keine Warnschwelle."],
+  en: ["Temperature","Depth","Long-term mean","Difference","Relative","Discharge","Level","Modelled depth","Local estimate, not an alert threshold."]
 };
 function stations(hass      ) {
   const groups = new Map                 ();
@@ -84,13 +88,16 @@ class RiverCard extends HTMLElement {
       section button,article,details{border-radius:15px;border:1px solid var(--divider-color);padding:12px;min-width:0}
       section strong{display:block;font-size:clamp(18px,4vw,25px);margin-top:6px}
       article{grid-column:1/-1;line-height:1.6}
+      aside div{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--divider-color)}
+      aside b{white-space:nowrap;font-variant-numeric:tabular-nums}
+      section a{grid-column:1/-1;color:var(--primary-color);padding:8px 0}
       summary{cursor:pointer}details{margin-top:10px}details>*:not(summary){display:block;margin-top:10px}
       @media(orientation:landscape) and (min-width:700px) and (max-width:1366px) and (max-height:850px){
         .tile{padding:5px 8px;gap:2px;min-height:54px}strong{font-size:23px}ha-icon{--mdc-icon-size:18px}}
     </style>
     <ha-card><button class="tile"><span></span><ha-icon icon="mdi:water-thermometer"></ha-icon><strong></strong><small></small></button></ha-card>
     <dialog aria-labelledby="station"><header><h2 id="station"></h2><button aria-label="Close / Schliessen">×</button></header>
-    <section></section><p></p><main></main></dialog>`;
+    <section></section><p></p><details class="references"><summary></summary><aside></aside></details><main></main></dialog>`;
     this.dialog = this.root.querySelector("dialog") ;
     this.root.querySelector                   (".tile") .onclick = () => {
       this.dialog.showModal();
@@ -129,28 +136,28 @@ class RiverCard extends HTMLElement {
     const hass = this.current, config = this.config;
     if (!hass || !config) return;
     const de = hass.language?.startsWith("de");
-    const names = de ? labels.de : labels.en;
+    const names = labels[this.current?.language?.slice(0,2)                       ] || labels.en;
     const anchor = hass.states[config.entity];
     const id = anchor?.attributes.river_monitor_id;
     const device = hass.entities?.[config.entity]?.device_id;
     const rows                        = {};
     for (const state of Object.values(hass.states)) {
       const key = state.attributes.river_metric;
-      if (metrics.includes(key) && (id ? state.attributes.river_monitor_id===id :
+      if ((metrics.includes(key) || extra.includes(key)) && (id ? state.attributes.river_monitor_id===id :
           device && hass.entities?.[state.entity_id]?.device_id===device)) rows[key]=state;
     }
-    const signature = JSON.stringify([rows,config,de,config.rain24 && hass.states[config.rain24]]);
+    const signature = JSON.stringify([rows,config,hass.language,config.rain24 && hass.states[config.rain24]]);
     if (signature===this.signature) return;
     this.signature=signature;
     this.rows=rows;
-    const attrs = Object.values(rows)[0]?.attributes;
-    const letten = !!attrs?.river_letten;
+    const attrs = Object.values(rows).find(r=>r.attributes.river_monitor_id)?.attributes;
+    const thermometer = attrs?.river_temperature_site;
     const title = config.name || attrs?.river_name || "River Monitor";
     const show = (key       ) => {
       const raw = rows[key]?.state;
       if (!raw?.trim() || !Number.isFinite(Number(raw))) return "—";
       const n = Number(raw);
-      const digits = key==="level"?2:["flow","temperature"].includes(key)?1:0;
+      const digits = ["level","level_mean","datum"].includes(key)?3:extra.includes(key) && key!=="danger"?1:["flow","temperature"].includes(key)?1:0;
       return (key==="difference" && n>0?"+":"")+n.toLocaleString(de?"de-CH":"en-GB",
         {minimumFractionDigits:digits,maximumFractionDigits:digits})+" "+(rows[key].attributes.unit_of_measurement || "");
     };
@@ -162,7 +169,7 @@ class RiverCard extends HTMLElement {
     this.root.querySelector("ha-icon") .setAttribute("icon",primary==="temperature"?"mdi:water-thermometer":"mdi:waves");
     put(".tile strong",show(primary));
     put(".tile small",!attrs ? (de?"Quelle prüfen":"Check source") :
-      names[metrics.indexOf(primary)]+(primary==="temperature" && letten?" · Letten":""));
+      names[metrics.indexOf(primary)]+(primary==="temperature" && thermometer?" · "+thermometer:""));
     const section = this.dialog.querySelector("section") ;
     section.replaceChildren();
     const box = (label       ,value       ,entityId       ) => {
@@ -180,32 +187,53 @@ class RiverCard extends HTMLElement {
     };
     for (const key of ["temperature","depth","flow","level"]) {
       if (rows[key]) {
-        const name = key==="depth" && attrs.river_modelled ? (de?"Modellierte Tiefe":"Modelled depth") : names[metrics.indexOf(key)];
-        const suffix = key==="temperature" && letten ? "Letten" : key==="depth" ? attrs.river_site :
-          !rows[key].attributes.river_source ? attrs.river_label?.split(" · ")[1] : "";
+        const name = key==="depth" && attrs?.river_modelled ? names[7] : names[metrics.indexOf(key)];
+        const suffix = key==="temperature" && thermometer ? thermometer : key==="depth" ? attrs?.river_site :
+          !rows[key].attributes.river_source ? attrs?.river_label?.split(" · ")[1] : "";
         box(name + (suffix ? " · "+suffix : ""),show(key),rows[key].entity_id);
       }
       if (key==="depth" && rows.average) {
         const comparison = document.createElement("article");
-        const change = Number(rows.relative?.state)-100;
+        const change = show("relative")==="—" ? NaN : Number(rows.relative.state)-100;
         const delta = Number.isFinite(change) ? " ("+(change>0?"+":"")+change+" %)" : "";
         comparison.textContent = names[2]+" "+show("average")+" · "+names[3]+" "+show("difference")+delta+" · "+names[4]+" "+show("relative");
         section.append(comparison);
       }
     }
+    if (rows.danger && attrs?.river_station) {
+      const link = document.createElement("a");
+      link.href = "https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/"+encodeURIComponent(attrs.river_station);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = (rows.danger.attributes.friendly_name || "BAFU")+" · "+show("danger")+" ↗";
+      section.append(link);
+    }
+    const details = this.dialog.querySelector             ("aside") ;
+    put(".references summary",names[6]+" · "+names[5]+" · Δ 1 / 6 / 24 h");
+    details.replaceChildren();
+    for (const key of extra.slice(1)) {
+      const row = rows[key];
+      if (!row) continue;
+      const line = document.createElement("div");
+      const value = document.createElement("b");
+      value.textContent = show(key);
+      line.append((row.attributes.friendly_name || key).replace(title+" ",""),value);
+      details.append(line);
+    }
+    details.parentElement .hidden = !details.childElementCount;
     if (config.rain24 && hass.states[config.rain24]) {
       const rain = hass.states[config.rain24];
       box(de?"Niederschlag · 24 h":"Rain · 24 h",rain.state+" "+(rain.attributes.unit_of_measurement||""),config.rain24);
     }
-    put("p",[attrs?.river_label,rows.depth && attrs.river_modelled ?
-      (de?"Lokale Schätzung, keine Warnschwelle.":"Local estimate, not an alert threshold."):""].filter(Boolean).join(" · "));
+    put("p",[attrs?.river_label,rows.depth && attrs?.river_modelled ?
+      names[8]:""].filter(Boolean).join(" · "));
   }
           async buildCharts() {
     const current = ++this.generation;
     const main = this.dialog.querySelector("main") ;
     main.replaceChildren();
     const de = this.current?.language?.startsWith("de");
-    const names = de ? labels.de : labels.en;
+    const names = labels[this.current?.language?.slice(0,2)                       ] || labels.en;
     const apex = !!customElements.get("apexcharts-card");
     const source = (key       ) => this.rows[key]?.attributes.river_source || this.rows[key]?.entity_id;
     const range = ["min","mean","max"];

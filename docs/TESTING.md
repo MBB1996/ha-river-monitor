@@ -1,18 +1,10 @@
-# Runtime acceptance before release
+# Abnahme vor der Veröffentlichung
 
-- Test on a separate Home Assistant 2026.11+ installation with Recorder enabled. Run hassfest and HACS validation.
-- Install with no matching entities. Confirm seven sensors on one device, including the modelled depth and the current seasonal mean. Compare the two endpoints with their source reports.
-- Check 10 and 15 minute polls independently. Disconnect each endpoint, verify partial availability and recovery. Check month rollover in Europe/Zurich.
-- Reconfigure using local sensors and verify there is no polling for fully assigned sources. Test cm/m, zero, unknown, invalid units and recursive references.
-- Test two devices, options reload, restart and removal. Check timer cleanup, old demo migration, diagnostics and the browser console.
-- Refresh, add the tile, open and dismiss its dialog on desktop and landscape tablet. Verify 24h, 7d and 30d graphs with and without ApexCharts, with and without rain, and with an empty Recorder.
-- Verify the strategy only lists this integration's devices and original dashboards are untouched.
-
-## 0.3.0 upgrade and publication
-
-1. Back up the test instance. Copy only the complete custom_components/river_monitor directory from the candidate into /config/custom_components/. Restart Core and refresh the browser.
-2. Leave the existing 0.2.0 entry in place. Verify its seven Limmat entities, identifiers and history. Compare the live level and flow with station 2099.
-3. Add Aare · Bern, Schönau (2135) with readings only. Compare with FOEN after two refreshes. Check that no Werdhölzli fields appear. Add Basel (2289) and check that the tile falls back to the water level.
-4. Add another Bern entry with a unique name and a paired reference. Verify the result against the documented formula. Repeat with a direct depth sensor and a known reference elevation. Check station-specific cards and restart persistence.
-5. Check Recorder after two five-minute windows. Check completed-day graphs the next day. Review logs and confirm no errors from river_monitor. Remove only test entries.
-6. After acceptance merge the candidate, check CI and run HA and HACS validation on main. Publish tag 0.3.0 with the matching manifest. Verify the packaged release on a clean test instance before submitting it to hacs/default.
+1. Snapshot der Test-VM erstellen. Home Assistant 2026.11 oder neuer mit Recorder verwenden. Das Archiv entpacken und den gesamten Ordner `custom_components/river_monitor` in `/config/custom_components/` ersetzen. Keine alten und neuen Dateien mischen. Core neu starten und den Browser mit Ctrl + F5 aktualisieren.
+2. Bestehenden Limmat-Eintrag stehen lassen. Die bisherigen sieben Entitäten und ihre IDs prüfen. Mit 399.943 m ergeben sich 114 cm für Werdhölzli, im Dezember 132 cm Mittel, −18 cm und 86 %. Den aktuellen Pegel mit dem BAFU vergleichen. Die Temperatur mit der Tabelle des Kantons Zürich vergleichen.
+3. Eine zweite Integration über Karte und Suchpunkt Bern anlegen. Bern Schönau 2135 auswählen. Stationshöhe, Wassertemperatur, Pegel und Abfluss mit der Stationsseite abgleichen. Den automatischen Referenzpegel nach dem Archivabruf kontrollieren. Bei fehlenden Werten Debug-Protokolle für river_monitor prüfen.
+4. Bei einer Station mit Profil Messdatum, Abstand, Gewässer und mittlere Sohle im BAFU-Datensatz prüfen. Bei fehlendem Profil ausschliesslich Messwerte erwarten. Unter Konfigurieren die Bezugshöhe auf den aktuellen Pegel minus 1 m setzen. Bei unverändertem Pegel werden 100 cm erwartet. Die Stationshöhe ändern und unveränderte Tiefe prüfen. Referenzpegel auf aktuellen Pegel setzen und Abweichung 0 cm prüfen. Danach wieder leeren.
+5. Basel Rheinhalle 2289 hinzufügen. Temperaturort Weil kontrollieren. Quelle manuell ersetzen und zurückstellen. Ausfall von Messdiensten einzeln prüfen. Ohne passende Gefahrenstufe darf kein Ersatzwert erscheinen. Das offizielle Stationsziel über den Link prüfen.
+6. Einstellungen, lokale Entitäten, unterschiedliche Einheiten, Neustart, Löschen eines Testgeräts und beide übrigen Geräte kontrollieren. Kachel, Diagramme mit und ohne ApexCharts, Tabletansicht, Sprachen und die automatische Dashboard-Strategie testen.
+7. Nach 1, 6 und 24 Stunden ohne Neustart die Differenzen mit dem Verlauf vergleichen. Nach Tageswechsel die Tagesdiagramme kontrollieren. Keine privaten Protokolle oder Konfigurationsdateien veröffentlichen.
+8. Erst nach erfolgreichem Test und grünen GitHub-Prüfungen den Pull Request zusammenführen. GitHub Release mit Tag 1.0.0 aus dem geprüften Hauptzweig erstellen. Installation per HACS in einer frischen VM gegenprüfen. Bei Fehlern den Snapshot wiederherstellen.

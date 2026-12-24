@@ -76,7 +76,7 @@ def parse_observation(text, now):
     for row in rows:
         try:
             stamp = datetime.fromisoformat(row["measurementTime"] or "")
-        except ValueError:
+        except (ValueError, TypeError):
             continue
         if not stamp.tzinfo or not -timedelta(minutes=5) <= now - stamp <= timedelta(hours=2):
             continue
@@ -86,6 +86,10 @@ def parse_observation(text, now):
         raise ValueError("No fresh timestamped observation")
     row = latest[1]
     values = {"level": parse_numeric(row["waterLevel"]), "flow": parse_numeric(row["discharge"])}
+    if "dangerLevel" in row and now - latest[0] <= timedelta(minutes=40):
+        danger = parse_numeric(row["dangerLevel"])
+        if danger in (1, 2, 3, 4, 5):
+            values["danger"] = int(danger)
     if "waterTemperature" in row:
         values["temperature"] = parse_numeric(row["waterTemperature"])
     return values
@@ -126,3 +130,73 @@ def parse_temperature(html):
     parser.feed(html)
     parser.close()
     return parser.value
+
+
+def monthly(rows, year):
+    """Equal weight per distinct year. Ignore the current partial year."""
+    from zoneinfo import ZoneInfo
+    samples = {}
+    for row in rows:
+        value = parse_numeric(row.get("value"))
+        try:
+            date = datetime.fromisoformat(row["timestamp"]).astimezone(ZoneInfo("Europe/Zurich"))
+        except (TypeError, ValueError, KeyError):
+            continue
+        if value is not None and year-10 <= date.year < year:
+            samples.setdefault((row.get("parameterName"), date.month), {})[date.year] = value
+    return {key: round(sum(values.values()) / len(values), 3)
+            for key, values in samples.items() if len(values) >= 3}
+
+
+def closest_section(rows, item):
+    sites = {}
+    for row in rows:
+        if (row.get("riverName") or "").strip().casefold() != item["river"].strip().casefold():
+            continue
+        if any(row.get(k) is None for k in ("gwlNo", "gewissAddress", "surveyDate", "easting", "northing")):
+            continue
+        distance = math.hypot(row["easting"] - item["x"], row["northing"] - item["y"])
+        key = row["gwlNo"], row["gewissAddress"]
+        previous = sites.get(key)
+        if previous is None or row["surveyDate"] > previous["surveyDate"] or (
+                row["surveyDate"] == previous["surveyDate"] and distance < previous["distance"]):
+            sites[key] = dict(row, distance=distance)
+    matches = [row for row in sites.values() if row["distance"] <= 50]
+    if len({row["gwlNo"] for row in matches}) != 1:
+        return None
+    return min(matches, key=lambda row: row["distance"])
+
+
+def match_bed(point, rows):
+    heights = {parse_numeric(row.get("meanBedLevel")) for row in rows
+               if all(row.get(k) == point[k] for k in ("gwlNo", "gewissAddress", "surveyDate"))}
+    heights.discard(None)
+    if len(heights) != 1:
+        return None
+    height = heights.pop()
+    if not 0 < height < 4500:
+        return None
+    return dict(datum=height, date=point["surveyDate"][:10], distance=round(point["distance"], 1),
+                stream=point["gwlNo"], address=point["gewissAddress"])
+
+
+def changes(samples, now, values):
+    """Use a bounded, per-entry series. Missing endpoints stay unavailable."""
+    while samples and samples[0][0] < now - 24*3600 - 720:
+        samples.popleft()
+    current = {key: values.get(key) for key in ("level", "flow")}
+    if not samples or now - samples[-1][0] >= 300:
+        samples.append((now, current))
+    result = {}
+    for hours in (1, 6, 24):
+        target = now - hours*3600
+        if samples[0][0] > target + 30:
+            continue
+        stamp, before = min(samples, key=lambda pair: abs(pair[0] - target))
+        if abs(stamp - target) > 720:
+            continue
+        for key, value in current.items():
+            if value is not None and before.get(key) is not None:
+                factor = 100 if key == "level" else 1
+                result[f"{key}_change_{hours}h"] = round((value-before[key])*factor, 3)
+    return result

@@ -148,7 +148,12 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry.entry_id)}, name=entry.title)
         self._attr_native_unit_of_measurement = UNITS[key]
         config = normalise(entry.options or entry.data)
+        # Only public gauge coordinates. Never send a home location or search point.
+        station = config["station"]
+        location = {} if station == "local" else (config.get("metadata") or SNAPSHOT.get(station, {}))
         self._attr_extra_state_attributes = {
+            "river_easting": location.get("x"),
+            "river_northing": location.get("y"),
             "river_temperature_station": None if config.get("temperature") else temp_station(config),
             "river_profile": config.get("profile"),
             "river_depth_method": config["method"],

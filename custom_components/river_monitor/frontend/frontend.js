@@ -110,6 +110,12 @@ class RiverCard extends HTMLElement {
       this.dialog.querySelector("main") .replaceChildren();
     };
   }
+  openDetails(onClose         ) {
+    this.dialog.addEventListener("close",onClose,{once:true});
+    this.dialog.showModal();
+    this.buildCharts();
+  }
+  closeDetails(){this.dialog.close();}
   static getStubConfig(hass      ) {
     return {entity:stations(hass)[0]?.entity_id || "sensor.river_monitor_depth"};
   }
@@ -282,13 +288,168 @@ class RiverCard extends HTMLElement {
   }
 }
 
+const mapTag = "river-monitor-map";
+const mapLabels                         = {
+  de:["Messstationen","Karte","Keine Messstationen eingerichtet","Ohne Kartenposition","Schliessen"],
+  en:["Monitoring stations","Map","No stations configured","No map position","Close"],
+  fr:["Stations de mesure","Carte","Aucune station configurée","Sans position","Fermer"],
+  it:["Stazioni di misura","Mappa","Nessuna stazione configurata","Senza posizione","Chiudi"]
+};
+const wordsFor = (h     ) => mapLabels[h.language?.slice(0,2)] || mapLabels.en;
+
+
+
+function positionOf(row        )                      {
+  // LV95, same 400 metres per SVG unit as switzerland.svg.
+  const x=(Number(row.attributes.river_easting)-2460000)/400;
+  const y=(1320000-Number(row.attributes.river_northing))/400;
+  return x>=0 && x<=1000 && y>=0 && y<=660 ? {x,y} : undefined;
+}
+function groupPins(rows          ,width       ) {
+  const pins      =[];
+  for (const row of rows) {
+    const p=positionOf(row);
+    if (!p) continue;
+    const cluster=pins.find(pin=>Math.hypot(p.x-pin.x,p.y-pin.y)*width/1000<42);
+    if (cluster) cluster.entries.push(row);
+    else pins.push({...p,entries:[row]});
+  }
+  return pins;
+}
+const stationName = (row        )=>row.attributes.river_name || row.attributes.river_label || row.entity_id;
+
+class RiverMap extends HTMLElement {
+          root=this.attachShadow({mode:"open"});
+          current      ;
+          selected           ;
+          mapTitle="";
+          signature="";
+          observer=new ResizeObserver(()=>this.draw());
+          picker                  ;
+  constructor() {
+    super();
+    this.root.innerHTML=`
+      <style>
+        ha-card{display:block;overflow:hidden;color:#edf9ff;background:#102736;border:1px solid var(--divider-color);border-radius:16px}
+        header,footer{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:13px 16px}
+        header{font-weight:600;font-size:17px}header b{background:#254555;padding:3px 10px;border-radius:20px;font-size:14px}
+        footer{font-size:11px;color:#bfdae5;padding-top:4px}
+        a{color:inherit}
+        .map{position:relative;aspect-ratio:1000/660;background:url("/river-monitor/switzerland.svg?v=1.3.0") center / 100% 100% no-repeat}
+        button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:none;padding:0}
+        .pin{width:40px;height:44px;position:absolute;transform:translate(-50%,-89%);display:grid;place-items:center;filter:drop-shadow(0 3px 3px #001722aa)}
+        .pin b{background:#90eadb;border:2px solid #ecfffb;width:26px;height:26px;display:grid;place-items:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+        .pin span{transform:rotate(45deg);font-size:14px;color:#0c3440;font-weight:bold}
+        .pin:focus-visible,.pin:hover{z-index:1}.pin:focus-visible b,.pin:hover b{background:#ffc56a}
+        button:focus-visible{outline:2px solid #ffd393;outline-offset:1px}
+        dialog{width:min(85vw,400px);max-height:75dvh;border:0;border-radius:18px;padding:16px;background:var(--card-background-color,#fff);color:var(--primary-text-color,#172e40)}
+        dialog::backdrop{background:#0008}
+        dialog header{padding:0 0 14px}dialog header button{font-size:25px;width:40px}
+        .list button,aside button{display:block;text-align:left;width:100%;padding:13px;border-top:1px solid var(--divider-color)}
+        small{display:block;font-size:12px;opacity:.8;margin-top:4px}
+        aside{padding:0 12px 8px;font-size:14px}
+        .details{height:0;overflow:hidden}
+        .empty{position:absolute;top:45%;width:100%;text-align:center;background:#102736cf;padding:10px 0}
+      </style>
+      <ha-card><header><span></span><b></b></header><div class="map"></div>
+      <aside></aside><footer><span>LV95</span><a href="https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d" target="_blank" rel="noopener noreferrer">© swisstopo · swissBOUNDARIES3D</a></footer></ha-card>
+      <dialog aria-labelledby="choose"><header><span id="choose"></span><button>×</button></header><div class="list"></div></dialog>
+      <div class="details"></div>`;
+    this.picker=this.root.querySelector("dialog") ;
+    this.picker.querySelector("button") .onclick=()=>this.picker.close();
+  }
+  static getStubConfig(){return {};}
+  static getConfigForm(){return {schema:[{name:"title",selector:{text:{}}}]};}
+  setConfig(config                ){this.mapTitle=config.title || "";this.draw();}
+  getCardSize(){return 7;}
+  getGridOptions(){return {columns:12,min_columns:6,rows:"auto"};}
+  connectedCallback(){this.observer.observe(this);this.draw();}
+  disconnectedCallback(){this.observer.disconnect();this.picker.close();this.selected?.closeDetails();}
+  set hass(hass     ){
+    this.current=hass;
+    if(this.selected) this.selected.hass=hass;
+    this.draw();
+  }
+          open(row        ) {
+    if(!this.current) return;
+    this.picker.close();
+    const card=document.createElement(tag)             ;
+    this.selected=card;
+    this.root.querySelector(".details") .replaceChildren(card);
+    card.setConfig({entity:row.entity_id});
+    card.hass=this.current;
+    card.openDetails(()=>{
+      if(this.selected===card){this.selected=undefined;card.remove();}
+    });
+  }
+          list(container        ,rows          ) {
+    container.replaceChildren();
+    for(const row of rows) {
+      const button=document.createElement("button");
+      button.textContent=stationName(row);
+      const info=document.createElement("small");
+      info.textContent=row.attributes.river_label || row.entity_id;
+      button.append(info);
+      button.onclick=()=>this.open(row);
+      container.append(button);
+    }
+  }
+          draw(){
+    if (!this.current || !this.isConnected) return;
+    const map=this.root.querySelector             (".map") ;
+    const width=map.clientWidth;
+    if(!width) return;
+    const words=wordsFor(this.current);
+    const rows=stations(this.current).sort((a,b)=>stationName(a).localeCompare(stationName(b)));
+    const key=JSON.stringify([this.mapTitle,width,words,rows.map(r=>[r.entity_id,stationName(r),r.attributes.river_label,positionOf(r)])]);
+    if(key===this.signature)return;
+    this.signature=key;
+    const pins=groupPins(rows,width);
+    const missing=rows.filter(r=>!positionOf(r));
+    this.root.querySelector("ha-card header span") .textContent=this.mapTitle || words[0];
+    this.root.querySelector("ha-card header b") .textContent=String(rows.length-missing.length);
+    this.picker.querySelector("button") .setAttribute("aria-label",words[4]);
+    this.picker.querySelector("span") .textContent=words[0];
+    map.replaceChildren();
+    for(const pin of pins){
+      const button=document.createElement("button");
+      button.className="pin";
+      button.title=pin.entries.map(stationName).join(" · ");
+      button.setAttribute("aria-label",button.title);
+      button.style.left=pin.x/10+"%";
+      button.style.top=pin.y/6.6+"%";
+      const shape=document.createElement("b"), count=document.createElement("span");
+      count.textContent=pin.entries.length===1?"●":String(pin.entries.length);
+      shape.append(count);button.append(shape);
+      button.onclick=()=>{
+        if(pin.entries.length===1){this.open(pin.entries[0]);return;}
+        this.list(this.picker.querySelector(".list") ,pin.entries);
+        this.picker.showModal();
+      };
+      map.append(button);
+    }
+    if(!rows.length){
+      const msg=document.createElement("div");msg.className="empty";msg.textContent=words[2];map.append(msg);
+    }
+    const other=this.root.querySelector("aside") ;
+    this.list(other,missing);
+    if(missing.length) other.prepend(words[3]);
+    other.hidden=!missing.length;
+  }
+}
+if(!customElements.get(mapTag)){
+  customElements.define(mapTag,RiverMap);
+  (host.customCards ??= []).push({type:mapTag,name:"River Monitor Map",description:"Swiss monitoring stations",preview:true});
+}
+
 class RiverStrategy extends HTMLElement {
   static noEditor = true;
   static getCreateSuggestions() { return {title:"River Monitor",icon:"mdi:waves"}; }
   static async generate(config                ,hass     ) {
     const cards          = stations(hass).map(s=>({type:"custom:"+tag,entity:s.entity_id}));
     if (!cards.length) cards.push({type:"markdown",content:"River Monitor · "+(hass.language?.startsWith("de")?"Messstelle einrichten und neu laden.":"Set up a station and reload.")});
-    return {title:config.title || "River Monitor",views:[{title:"River Monitor",path:"overview",cards}]};
+    return {title:config.title || "River Monitor",views:[{title:"River Monitor",path:"overview",cards},
+      {title:wordsFor(hass)[1],path:"map",icon:"mdi:map-marker-multiple",cards:[{type:"custom:"+mapTag}]}]};
   }
 }
 if (!customElements.get(tag)) {
@@ -300,4 +461,4 @@ if (!customElements.get(strategy)) {
   customElements.define(strategy,RiverStrategy);
   (host.customStrategies ??= []).push({type:"river-monitor",strategyType:"dashboard",name:"River Monitor",description:"All stations"});
 }
-export {chartOptions};
+export {chartOptions,groupPins,positionOf};

@@ -17,9 +17,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve only the compiled, non-sensitive frontend asset once per process."""
     path = Path(__file__).parent / "frontend" / "frontend.js"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(FRONTEND_URL, str(path), False)]
+        [StaticPathConfig(FRONTEND_URL, str(path), False),
+         StaticPathConfig("/river-monitor/switzerland.svg", str(path.with_name("switzerland.svg")), False)]
     )
-    add_extra_js_url(hass, FRONTEND_URL + "?v=1.2.0")
+    add_extra_js_url(hass, FRONTEND_URL + "?v=1.3.0")
     return True
 
 

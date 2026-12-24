@@ -22,3 +22,16 @@ assert.equal(chartOptions("Temp",["sensor.temp"],1,"5minute",["mean"],false)[0].
 assert.deepEqual(card.getStubConfig(hass), {entity:"sensor.a"});
 const gauges = {states:{a:reading("sensor.a","level"),b:reading("sensor.b","flow"),c:reading("sensor.c","flow")}};
 assert.deepEqual((await dashboard.generate({},gauges)).views[0].cards.map(c=>c.entity),["sensor.a","sensor.c"]);
+
+const {groupPins,positionOf} = await import("../custom_components/river_monitor/frontend/frontend.js");
+assert.ok(tags.has("river-monitor-map"));
+const mapView=(await dashboard.generate({},hass)).views[1];
+assert.equal(mapView.cards[0].type,"custom:river-monitor-map");
+const point=(x,y)=>({attributes:{river_easting:x,river_northing:y}});
+const bern=point(2600000,1200000), bern2=point(2602000,1202000), zurich=point(2682058,1249430);
+assert.deepEqual(positionOf(bern),{x:350,y:300});
+assert.equal(positionOf(point(null,null)),undefined);
+assert.equal(positionOf(point(8.2,46.8)),undefined);
+assert.equal(groupPins([bern,bern2,zurich,point(null,null)],500).length,2);
+assert.equal(groupPins([bern,bern2,bern],500)[0].entries.length,3);
+assert.equal(groupPins([],500).length,0);

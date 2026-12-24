@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.3
+
+Align the Home Assistant manifest, frontend and asset versions with the release tag. Check version consistency in pull requests. Swiss HACS metadata and existing configurations are preserved.
+
+## 1.3.2
+
+Set the HACS country to Switzerland. This tag still reported 1.3.1 in the integration manifest, causing release validation to fail.
+
 ## 1.3.1
 
 Add a local Swiss map with grouped station pins, keyboard controls and integrated details.

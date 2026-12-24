@@ -335,7 +335,7 @@ class RiverMap extends HTMLElement {
         header{font-weight:600;font-size:17px}header b{background:#254555;padding:3px 10px;border-radius:20px;font-size:14px}
         footer{font-size:11px;color:#bfdae5;padding-top:4px}
         a{color:inherit}
-        .map{position:relative;aspect-ratio:1000/660;background:url("/river-monitor/switzerland.svg?v=1.3.0") center / 100% 100% no-repeat}
+        .map{position:relative;aspect-ratio:1000/660;background:url("/river-monitor/switzerland.svg?v=1.3.3") center / 100% 100% no-repeat}
         button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:none;padding:0}
         .pin{width:40px;height:44px;position:absolute;transform:translate(-50%,-89%);display:grid;place-items:center;filter:drop-shadow(0 3px 3px #001722aa)}
         .pin b{background:#90eadb;border:2px solid #ecfffb;width:26px;height:26px;display:grid;place-items:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}

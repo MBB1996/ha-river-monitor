@@ -2,6 +2,7 @@
 import argparse
 import ast
 import json
+import re
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -20,9 +21,27 @@ manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
 assert manifest["domain"] == folder.name
 assert manifest["config_flow"] is True
 assert (folder / "frontend/frontend.js").is_file()
+# Run these checks on pull requests as well as published releases.
+version = manifest["version"]
+package = json.loads((root / "frontend/package.json").read_text(encoding="utf-8"))
+lock = json.loads((root / "frontend/package-lock.json").read_text(encoding="utf-8"))
+changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+heading = re.search(r"^## (\S+)", changelog, re.MULTILINE)
+versions = {
+    "frontend/package.json": package["version"],
+    "frontend/package-lock.json": lock["version"],
+    "frontend/package-lock.json root package": lock["packages"][""]["version"],
+    "latest CHANGELOG.md entry": heading.group(1) if heading else None,
+}
+for path in (folder / "__init__.py", folder / "frontend/frontend.js", root / "frontend/src/index.ts"):
+    match = re.search(r'\?v=([^"]+)', path.read_text(encoding="utf-8"))
+    versions[str(path.relative_to(root))] = match.group(1) if match else None
 if args.release:
-    assert args.release.lstrip("v") == manifest["version"], "Release tag and manifest version differ"
+    versions["release tag"] = args.release.removeprefix("v")
     assert ("YOUR_GITHUB_" + "USER") not in json.dumps(manifest), "Customize the repository first"
+for source, actual in versions.items():
+    if actual != version:
+        raise SystemExit(f"{source} is {actual!r}, expected {version!r} from manifest.json")
 translations = folder / "translations"
 strings = json.loads((folder / "strings.json").read_text(encoding="utf-8"))
 
@@ -40,4 +59,4 @@ for language in ("en", "de", "fr", "it"):
     assert set(keys(strings)) == set(keys(translated)), f"Incomplete {language} translations"
 assert "frontend" in manifest["dependencies"]
 assert folder.name.replace("_", "-") + "-card" in (folder / "frontend/frontend.js").read_text(encoding="utf-8")
-print(f"Validated {folder.name} {manifest['version']}")
+print(f"Validated {folder.name}. Expected release tag {version}")

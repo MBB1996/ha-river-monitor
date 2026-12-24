@@ -53,6 +53,19 @@ Reload the dashboard after adding stations. Existing dashboards are left untouch
 
 The optional `rain` field accepts a cumulative precipitation sensor with change statistics. Use `rain24` for a local 24-hour total. Local rain may differ from precipitation across the catchment. Without ApexCharts, the card uses native statistics graphs and separate rain and discharge charts. New sensors need time to accumulate Recorder statistics.
 
+### Swiss station map
+
+The automatic dashboard includes a **Map** view. In a custom dashboard, select **Add card → River Monitor Map** or insert the following card.
+
+```yaml
+type: custom:river-monitor-map
+title: Swiss monitoring stations
+```
+
+The title is optional. Tap a pin for the same details and charts as the station tile. A number on a pin means several entries are close together. Select the entry from the list. Unlocated entries appear below the map. Pins represent public gauge coordinates, even when temperature comes from a reference site. The home location and setup search point are never plotted.
+
+The map runs locally using simplified LV95 geometry from © swisstopo, [swissBOUNDARIES3D](https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d), January 2026. It uses the Swiss national polygon and canton boundaries at 400 metres per SVG unit. No external tile server or map API key is required.
+
 ## Readings and temperature sources
 
 See the [station directory](docs/STATIONS.md) for station elevations, automatic temperature sources and historical reference periods.

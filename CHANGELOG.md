@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+Add a local Swiss map with grouped station pins, keyboard controls and integrated details.
+
 ## 1.2.0
 
 Expand official temperature sources to 117 built-in gauges and add selectable cantonal readings.

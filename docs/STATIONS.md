@@ -2,19 +2,19 @@
 
 FOEN / BAFU · hydrodaten.admin.ch · 2026-12-24. Elevation is station metadata. Q and WT columns show reference periods for monthly means. The automatic temperature source is a separate location when another station number is shown. Distances are straight-line distances. A dash means no bundled series. Live availability varies.
 
-For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration selects a named thermometer on the same river. Other gauges without a listed thermometer use the closest listed one on that river within 15 km, otherwise only the gauge itself is queried. Choose the gauge itself to prohibit a substitute location. Underhard uses Letten by default.
+82 gauges have a FOEN temperature series. Another 35 automatically use an official reading from a named reference site. Some sites are several dozen kilometres apart. Distances between FOEN stations are straight-line distances. Select the gauge itself to disable substitution. The remaining 71 gauges are queried directly if a reading is published. No temperature is inferred from air temperature or discharge.
 
 | Gauge | FOEN | Elevation (m) | Automatic temperature | Q | WT at source |
 |---|---|---:|---|---|---|
 | Aabach · Hitzkirch, Richensee | [2416](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2416) | 465 | If reported | 1976 - 2025 | – |
-| Aach · Salmsach, Hungerbühl | [2312](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2312) | 408 | If reported | 1962 - 2025 | – |
+| Aach · Salmsach, Hungerbühl | [2312](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2312) | 408 | Salmsacher Aach Hefenhofen NAWA GQ | 1962 - 2025 | – |
 | Aare · Bern, Schönau | [2135](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2135) | 505 | On site | 1935 - 2025 | 1970 - 2025 |
 | Aare · Brienzwiler | [2019](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2019) | 574 | On site | 1954 - 2025 | 1969 - 2025 |
 | Aare · Brugg | [2016](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2016) | 336 | On site | 1935 - 2025 | 1970 - 2025 |
 | Aare · Brügg, Aegerten | [2029](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2029) | 432 | On site | 1935 - 2025 | 1970 - 2025 |
 | Aare · Felsenau, K.W. Klingnau (U.W.) | [2113](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2113) | 320 | On site | – | 1970 - 2025 |
 | Aare · Hagneck | [2085](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2085) | 441 | On site | 1984 - 2025 | 1971 - 2025 |
-| Aare · Murgenthal | [2063](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2063) | 403 | If reported | 1935 - 2025 | 1970 - 1989 |
+| Aare · Murgenthal | [2063](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2063) | 403 | Aare · Brugg (2016, 36.5 km) | 1935 - 2025 | 1970 - 2025 |
 | Aare · Ringgenberg, Goldswil | [2457](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2457) | 564 | On site | 1980 - 2025 | 1980 - 2025 |
 | Aare · Thun | [2030](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2030) | 552 | On site | 1935 - 2025 | 1971 - 2025 |
 | Aare · Untersiggenthal, Stilli | [2205](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2205) | 331 | Aare · Brugg (2016, 4.8 km) | 1935 - 2025 | 1970 - 2025 |
@@ -23,7 +23,7 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Allenbach · Adelboden | [2232](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2232) | 1299 | On site | 1950 - 2025 | 2002 - 2025 |
 | Allondon · Dardagny, Les Granges | [2490](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2490) | 400 | If reported | – | – |
 | Alp · Einsiedeln | [2609](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2609) | 845 | On site | 1992 - 2025 | 2006 - 2025 |
-| Areuse · Boudry | [2480](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2480) | 445 | If reported | 1983 - 2025 | – |
+| Areuse · Boudry | [2480](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2480) | 445 | Areuse · St-Sulpice (2290, 21.7 km) | 1983 - 2025 | 2023 - 2025 |
 | Areuse · St-Sulpice | [2290](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2290) | 752 | On site | 1959 - 2025 | 2023 - 2025 |
 | Arve · Genève, Bout du Monde | [2170](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2170) | 384 | On site | 1935 - 2025 | 1969 - 2025 |
 | Aubonne · Allaman, Le Coulet | [2433](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2433) | 396 | On site | – | – |
@@ -31,8 +31,8 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Betriebswasser KLL · Linthal, Wasserrückgabe KLL | [2353](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2353) | 677 | If reported | 1974 - 2025 | – |
 | Biber · Biberbrugg | [2604](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2604) | 828 | On site | 1990 - 2025 | 2003 - 2025 |
 | Birs · Münchenstein, Hofmatt | [2106](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2106) | 271 | On site | 1917 - 2025 | 1972 - 2025 |
-| Birse · Moutier, La Charrue | [2122](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2122) | 518 | If reported | 1912 - 2025 | – |
-| Birse · Soyhières, Bois du Treuil | [2478](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2478) | 391 | If reported | 1983 - 2025 | – |
+| Birse · Moutier, La Charrue | [2122](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2122) | 518 | Birs · Münchenstein, Hofmatt (2106, 31.6 km) | 1912 - 2025 | 1972 - 2025 |
+| Birse · Soyhières, Bois du Treuil | [2478](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2478) | 391 | Birs · Münchenstein, Hofmatt (2106, 21.9 km) | 1983 - 2025 | 1972 - 2025 |
 | Breggia · Chiasso, Ponte di Polenta | [2349](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2349) | 253 | If reported | – | – |
 | Brenno · Loderio | [2086](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2086) | 348 | If reported | 1961 - 2025 | – |
 | Broye · Payerne, Caserne d'aviation | [2034](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2034) | 446 | On site | 1920 - 2025 | 1976 - 2025 |
@@ -43,15 +43,15 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Chli Schliere · Alpnach, Chilch Erli | [2436](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2436) | 454 | If reported | 1979 - 2025 | – |
 | Derivazione Spöl · Galleria derivatore A. Spöl, San Giacomo di Fraéle | [2329](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2329) | 1950 | If reported | – | – |
 | Dischmabach · Davos, Kriegsmatte | [2327](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2327) | 1671 | On site | – | – |
-| Doubs · Le Noirmont, La Goule | [2370](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2370) | 510 | If reported | 1971 - 2025 | – |
+| Doubs · Le Noirmont, La Goule | [2370](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2370) | 510 | Doubs · Ocourt (2210, 17.4 km) | 1971 - 2025 | 2002 - 2025 |
 | Doubs · Ocourt | [2210](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2210) | 421 | On site | 1921 - 2025 | 2002 - 2025 |
-| Doubs · Sortie du lac des Brenets | [2247](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2247) | 756 | If reported | 1952 - 2025 | – |
+| Doubs · Sortie du lac des Brenets | [2247](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2247) | 756 | Doubs · Ocourt (2210, 40.7 km) | 1952 - 2025 | 2002 - 2025 |
 | Drance de Bagnes · Le Châble, Villette | [2117](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2117) | 812 | If reported | – | – |
 | Drance · Martigny, Pont de Rossettan | [2053](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2053) | 481 | If reported | – | – |
 | Dünnern · Olten, Hammermühle | [2434](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2434) | 404 | On site | 1978 - 2025 | 2014 - 2025 |
 | Emme · Eggiwil, Heidbüel | [2409](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2409) | 744 | Emme · Emmenmatt, nur Hauptstation (2070, 10.2 km) | 1975 - 2025 | 1976 - 2025 |
 | Emme · Emmenmatt, nur Hauptstation | [2070](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2070) | 641 | On site | 1974 - 2025 | 1976 - 2025 |
-| Emme · Wiler, Limpachmündung, nur Hauptstation | [2155](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2155) | 459 | If reported | 1974 - 2025 | – |
+| Emme · Wiler, Limpachmündung, nur Hauptstation | [2155](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2155) | 459 | Emme · Emmenmatt, nur Hauptstation (2070, 27.5 km) | 1974 - 2025 | 1976 - 2025 |
 | Engelberger Aa · Buochs, Flugplatz | [2481](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2481) | 445 | On site | 1916 - 2025 | 1983 - 2025 |
 | Ergolz · Liestal | [2202](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2202) | 306 | If reported | 1934 - 2025 | – |
 | Glatt · Herisau, Zellersmühle | [2305](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2305) | 679 | If reported | – | – |
@@ -67,9 +67,9 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Hinterrhein · Hinterrhein, Schiessplatz | [2631](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2631) | 1616 | If reported | 2010 - 2025 | – |
 | Ilfis · Langnau | [2603](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2603) | 685 | If reported | 1990 - 2025 | – |
 | Inn · Cinuos-chel, nur Hauptstation | [2403](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2403) | 1597 | Inn · S-chanf (2462, 2.9 km) | 1974 - 2025 | 1981 - 2025 |
-| Inn · Martina, Sclamischot, nur Hauptstation | [2639](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2639) | 1042 | If reported | 2017 - 2025 | – |
+| Inn · Martina, Sclamischot, nur Hauptstation | [2639](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2639) | 1042 | Inn · Tarasp (2265, 15.6 km) | 2017 - 2025 | 2016 - 2025 |
 | Inn · S-chanf | [2462](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2462) | 1648 | On site | 1999 - 2025 | 1981 - 2025 |
-| Inn · St. Moritzbad | [2105](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2105) | 1772 | If reported | 1907 - 2025 | – |
+| Inn · St. Moritzbad | [2105](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2105) | 1772 | Inn · S-chanf (2462, 19.1 km) | 1907 - 2025 | 1981 - 2025 |
 | Inn · Tarasp | [2265](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2265) | 1186 | On site | 1970 - 2025 | 2016 - 2025 |
 | Innableitung EKW · Cinuos-chel, Val Torta | [2404](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2404) | 1713 | If reported | 1974 - 2025 | – |
 | Innableitung EKW · Martina | [2648](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2648) | 1031 | If reported | – | – |
@@ -77,7 +77,7 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Kander · Emdthal | [2646](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2646) | 670 | If reported | 1981 - 2025 | – |
 | Kander · Hondrich | [2469](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2469) | 650 | If reported | 1981 - 2025 | – |
 | Kleine Emme · Emmen | [2634](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2634) | 438 | On site | 1978 - 2025 | 1978 - 2025 |
-| Kleine Emme · Werthenstein, Chappelboden | [2487](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2487) | 595 | If reported | 1985 - 2025 | – |
+| Kleine Emme · Werthenstein, Chappelboden | [2487](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2487) | 595 | Kleine Emme · Emmen (2634, 16.4 km) | 1985 - 2025 | 1978 - 2025 |
 | Krummbach · Klusmatten | [2244](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2244) | 1797 | If reported | 1981 - 2025 | – |
 | Landquart · Felsenbach | [2150](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2150) | 573 | On site | 1926 - 2025 | 2003 - 2025 |
 | Landwasser · Davos, Frauenkirch | [2355](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2355) | 1489 | If reported | 1978 - 2025 | – |
@@ -85,7 +85,7 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Liechtensteiner Binnenkanal · Ruggell | [2410](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2410) | 437 | On site | 1975 - 2025 | 1996 - 2025 |
 | Limmat · Baden, Limmatpromenade | [2243](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2243) | 353 | On site | 1951 - 2025 | 1970 - 2025 |
 | Limmat · Zürich, Unterhard | [2099](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2099) | 403 | Letten | 1938 - 2025 | – |
-| Linth · Linthal, Ausgleichsbecken KLL, nur Hauptstation | [2352](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2352) | 671 | If reported | 1974 - 2025 | – |
+| Linth · Linthal, Ausgleichsbecken KLL, nur Hauptstation | [2352](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2352) | 671 | Linth · Mollis, Linthbrücke (2372, 21.4 km) | 1974 - 2025 | 1971 - 2025 |
 | Linth · Mollis, Linthbrücke | [2372](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2372) | 438 | On site | 1971 - 2025 | 1971 - 2025 |
 | Linth · Weesen, Biäsche | [2104](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2104) | 423 | On site | 1935 - 2025 | 1970 - 2025 |
 | Lonza · Blatten | [2269](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2269) | 1523 | On site | 1956 - 2025 | 1987 - 2025 |
@@ -119,7 +119,7 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Reuss · Andermatt | [2087](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2087) | 1431 | Reuss · Seedorf (2056, 27.0 km) | 1946 - 2025 | 1971 - 2025 |
 | Reuss · Luzern, Geissmattbrücke | [2152](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2152) | 433 | On site | 1935 - 2025 | 1973 - 2025 |
 | Reuss · Mellingen | [2018](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2018) | 346 | On site | 1935 - 2025 | 1970 - 2025 |
-| Reuss · Mühlau, Hünenberg | [2110](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2110) | 393 | If reported | 1935 - 2025 | – |
+| Reuss · Mühlau, Hünenberg | [2110](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2110) | 393 | Reuss · Luzern, Geissmattbrücke (2152, 20.2 km) | 1935 - 2025 | 1973 - 2025 |
 | Reuss · Seedorf | [2056](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2056) | 442 | On site | 1922 - 2025 | 1971 - 2025 |
 | Rhein (Oberwasser) · Laufenburg | [2130](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2130) | 300 | On site | – | 1971 - 2025 |
 | Rhein (Oberwasser) · Rheinau | [2392](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2392) | 362 | On site | – | 1972 - 2025 |
@@ -132,11 +132,11 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Rhein · Rheinfelden, Messstation | [2091](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2091) | 265 | On site | 1935 - 2025 | 1971 - 2025 |
 | Rhein · Weil, Palmrainbrücke | [2613](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2613) | 248 | On site | 1995 - 2025 | 1995 - 2025 |
 | Rheintaler Binnenkanal · St. Margrethen | [2139](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2139) | 404 | On site | 1969 - 2025 | 2016 - 2025 |
-| Rhone · Brig | [2346](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2346) | 667 | If reported | 1965 - 2025 | 1974 - 1989 |
+| Rhone · Brig | [2346](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2346) | 667 | Rhone · Oberwald (2623, 37.5 km) | 1965 - 2025 | 2003 - 2025 |
 | Rhone · Gletsch | [2268](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2268) | 1759 | Rhone · Oberwald (2623, 3.3 km) | 1956 - 2025 | 2003 - 2025 |
 | Rhone · Oberwald | [2623](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2623) | 1369 | On site | – | 2003 - 2025 |
 | Rhone · Reckingen | [2419](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2419) | 1314 | Rhone · Oberwald (2623, 10.8 km) | 1975 - 2025 | 2003 - 2025 |
-| Rhône · Branson | [2024](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2024) | 461 | If reported | 1941 - 2025 | – |
+| Rhône · Branson | [2024](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2024) | 461 | Rhône · Porte du Scex (2009, 29.4 km) | 1941 - 2025 | 1971 - 2025 |
 | Rhône · Chancy, Aux Ripes | [2174](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2174) | 342 | On site | 1935 - 2025 | 1972 - 2025 |
 | Rhône · Genève, Halle de l'Ile | [2606](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2606) | 373 | On site | 1935 - 2025 | 2003 - 2025 |
 | Rhône · Porte du Scex | [2009](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2009) | 380 | On site | 1935 - 2025 | 1971 - 2025 |
@@ -149,8 +149,8 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Saane · Gümmenen | [2467](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2467) | 475 | On site | 2023 - 2025 | 1981 - 2025 |
 | Saane · Laupen | [2215](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2215) | 485 | Saane · Gümmenen (2467, 3.9 km) | 1949 - 2025 | 1981 - 2025 |
 | Saltina · Brig | [2342](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2342) | 680 | If reported | 1966 - 2025 | – |
-| Sarine · Broc, Château d'en bas | [2160](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2160) | 686 | If reported | – | – |
-| Sarine · Fribourg | [2119](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2119) | 535 | If reported | 1949 - 2025 | – |
+| Sarine · Broc, Château d'en bas | [2160](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2160) | 686 | Saane · Gümmenen (2467, 39.6 km) | – | 1981 - 2025 |
+| Sarine · Fribourg | [2119](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2119) | 535 | Saane · Gümmenen (2467, 16.5 km) | 1949 - 2025 | 1981 - 2025 |
 | Sarneraa · Sarnen | [2102](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2102) | 469 | If reported | 1934 - 2025 | – |
 | Scheulte · Vicques | [2610](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2610) | 467 | If reported | – | – |
 | Schlichenden Brünnen · Muotathal | [2499](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2499) | 638 | On site | – | – |
@@ -175,11 +175,11 @@ For the original gauges Basel, Bellinzona, Andermatt and Sion, the integration s
 | Thur · Halden | [2181](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2181) | 462 | On site | 1965 - 2025 | 2014 - 2025 |
 | Thur · Jonschwil, Mühlau | [2303](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2303) | 537 | Thur · Halden (2181, 14.4 km) | 1966 - 2025 | 2014 - 2025 |
 | Ticino · Bellinzona | [2020](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2020) | 224 | Ticino · Riazzino (2068, 8.4 km) | 1921 - 2025 | 1978 - 2025 |
-| Ticino · Piotta | [2364](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2364) | 1010 | If reported | 1969 - 2025 | – |
-| Ticino · Pollegio, Campagna | [2494](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2494) | 295 | If reported | 1987 - 2025 | – |
+| Ticino · Piotta | [2364](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2364) | 1010 | Ticino · Riazzino (2068, 43.4 km) | 1969 - 2025 | 1978 - 2025 |
+| Ticino · Pollegio, Campagna | [2494](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2494) | 295 | Ticino · Riazzino (2068, 22.0 km) | 1987 - 2025 | 1978 - 2025 |
 | Ticino · Riazzino | [2068](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2068) | 201 | On site | 1999 - 2025 | 1978 - 2025 |
 | Tresa · Ponte Tresa, Rocchetta | [2167](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2167) | 271 | On site | 1923 - 2025 | 2003 - 2025 |
-| Töss · Neftenbach | [2132](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2132) | 391 | If reported | 1921 - 2025 | – |
+| Töss · Neftenbach | [2132](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2132) | 391 | Töss-Freienstein | 1921 - 2025 | – |
 | Untertorer Mühlbach · Chur, Kantonsschule | [2650](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2650) | 603 | If reported | 2025 - 2025 | – |
 | Vedeggio · Agno, stazione principale | [2629](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2629) | 278 | If reported | 2004 - 2025 | – |
 | Venoge · Ecublens, Les Bois | [2432](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2432) | 384 | On site | – | – |

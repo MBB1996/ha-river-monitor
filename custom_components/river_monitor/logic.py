@@ -97,8 +97,8 @@ def parse_observation(text, now):
     return values
 
 
-def parse_temperature(html):
-    """Read the fourth td of the Letten row, ignoring nested formatting."""
+def temperature_table(html):
+    """Parse the Zurich table by exact station name, never by substring."""
     from html.parser import HTMLParser
 
     class Table(HTMLParser):
@@ -106,12 +106,14 @@ def parse_temperature(html):
             super().__init__()
             self.cells = []
             self.in_cell = False
-            self.value = None
+            self.rows = {}
 
         def handle_starttag(self, tag, attrs):
             if tag == "tr":
                 self.cells = []
                 self.in_cell = False
+            if tag == "br" and self.in_cell:
+                self.cells[-1] += " "
             if tag == "td":
                 self.cells.append("")
                 self.in_cell = True
@@ -124,14 +126,39 @@ def parse_temperature(html):
             if tag in ("td", "tr"):
                 self.in_cell = False
             if tag == "tr" and len(self.cells) >= 4:
-                label = " ".join(" ".join(self.cells).split())
-                if "Limmat-Zch. KW Letten" in label:
-                    self.value = parse_numeric(self.cells[3].replace("\xa0", "").strip().replace(",", "."))
+                cells = [" ".join(c.split()) for c in self.cells]
+                name = cells[0] if cells[1] == "°C" else cells[1]
+                self.rows[name] = (cells[2], parse_numeric(cells[3].replace(",", ".")))
 
     parser = Table()
     parser.feed(html)
     parser.close()
-    return parser.value
+    return parser.rows
+
+
+def parse_temperature(html):
+    return temperature_table(html).get("Limmat-Zch. KW Letten", ("", None))[1]
+
+
+def zurich_temperature(rows, location, now):
+    from zoneinfo import ZoneInfo
+    stamp, value = rows.get(location, ("", None))
+    try:
+        date = datetime.strptime(stamp, "%H:%M %d.%m.%Y").replace(tzinfo=ZoneInfo("Europe/Zurich"))
+    except ValueError:
+        return None
+    return value if -300 <= (now-date).total_seconds() <= 7200 else None
+
+
+def basel_temperature(payload, now):
+    try:
+        row = payload["results"][0]
+        date = datetime.fromisoformat(row["endezeitpunkt"])
+        if -300 <= (now-date).total_seconds() <= 7200:
+            return parse_numeric(row.get("rus_w_o_s3_te"))
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError):
+        pass
+    return None
 
 
 def monthly(rows, year):
@@ -170,3 +197,20 @@ def changes(samples, now, values):
                 factor = 100 if key == "level" else 1
                 result[f"{key}_change_{hours}h"] = round((value-before[key])*factor, 3)
     return result
+
+
+def thurgau_temperature(rows, source, now):
+    """Use the portal's surface water layer and exact station number."""
+    if not isinstance(rows, list):
+        return None
+    for row in rows:
+        if not isinstance(row, dict) or row.get("metadata_station_no") != source.removeprefix("tg_"):
+            continue
+        if row.get("L1_stationparameter_no") != "WT" or row.get("L1_ts_unitsymbol") != "°C":
+            continue
+        try:
+            age = (now - datetime.fromisoformat(row["L1_timestamp"])).total_seconds()
+        except (KeyError, ValueError, TypeError):
+            return None
+        return parse_numeric(row.get("L1_ts_value")) if -300 <= age <= 7200 else None
+    return None

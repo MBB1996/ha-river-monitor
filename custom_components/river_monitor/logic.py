@@ -85,7 +85,10 @@ def parse_observation(text, now):
     if latest is None:
         raise ValueError("No fresh timestamped observation")
     row = latest[1]
-    return {"level": parse_numeric(row["waterLevel"]), "flow": parse_numeric(row["discharge"])}
+    values = {"level": parse_numeric(row["waterLevel"]), "flow": parse_numeric(row["discharge"])}
+    if "waterTemperature" in row:
+        values["temperature"] = parse_numeric(row["waterTemperature"])
+    return values
 
 
 def parse_temperature(html):

@@ -16,7 +16,15 @@ const labels = {
   en: ["Temperature","Depth","Long-term mean","Difference","Relative","Discharge","Level"]
 };
 function stations(hass      ) {
-  return Object.values(hass.states).filter(s => s.attributes.river_metric === "depth");
+  const groups = new Map                 ();
+  const priority = ["level","depth","flow","temperature"];
+  for (const state of Object.values(hass.states)) {
+    const {river_monitor_id:id,river_metric:key} = state.attributes;
+    if (!id || !priority.includes(key)) continue;
+    const prev = groups.get(id);
+    if (!prev || priority.indexOf(key) < priority.indexOf(prev.attributes.river_metric)) groups.set(id,state);
+  }
+  return [...groups.values()];
 }
 
 
@@ -136,7 +144,7 @@ class RiverCard extends HTMLElement {
     this.signature=signature;
     this.rows=rows;
     const attrs = Object.values(rows)[0]?.attributes;
-    const limmat = !!attrs?.river_limmat;
+    const letten = !!attrs?.river_letten;
     const title = config.name || attrs?.river_name || "River Monitor";
     const show = (key       ) => {
       const raw = rows[key]?.state;
@@ -149,10 +157,12 @@ class RiverCard extends HTMLElement {
     const put = (selector       ,text       ) => {this.root.querySelector(selector) .textContent=text;};
     put(".tile span",title);
     put("h2",title);
-    const primary = rows.temperature || limmat ? "temperature" : "depth";
+    const available = ["temperature","depth","level","flow"];
+    const primary = available.find(k=>rows[k] && show(k)!=="—") || available.find(k=>rows[k]) || "level";
+    this.root.querySelector("ha-icon") .setAttribute("icon",primary==="temperature"?"mdi:water-thermometer":"mdi:waves");
     put(".tile strong",show(primary));
     put(".tile small",!attrs ? (de?"Quelle prüfen":"Check source") :
-      primary==="depth" ? names[1] : names[0]+(limmat?" · Letten":""));
+      names[metrics.indexOf(primary)]+(primary==="temperature" && letten?" · Letten":""));
     const section = this.dialog.querySelector("section") ;
     section.replaceChildren();
     const box = (label       ,value       ,entityId       ) => {
@@ -171,7 +181,9 @@ class RiverCard extends HTMLElement {
     for (const key of ["temperature","depth","flow","level"]) {
       if (rows[key]) {
         const name = key==="depth" && attrs.river_modelled ? (de?"Modellierte Tiefe":"Modelled depth") : names[metrics.indexOf(key)];
-        box(name + (limmat && key!=="depth"?key==="temperature"?" · Letten":" · Unterhard":""),show(key),rows[key].entity_id);
+        const suffix = key==="temperature" && letten ? "Letten" : key==="depth" ? attrs.river_site :
+          !rows[key].attributes.river_source ? attrs.river_label?.split(" · ")[1] : "";
+        box(name + (suffix ? " · "+suffix : ""),show(key),rows[key].entity_id);
       }
       if (key==="depth" && rows.average) {
         const comparison = document.createElement("article");
@@ -185,7 +197,8 @@ class RiverCard extends HTMLElement {
       const rain = hass.states[config.rain24];
       box(de?"Niederschlag · 24 h":"Rain · 24 h",rain.state+" "+(rain.attributes.unit_of_measurement||""),config.rain24);
     }
-    put("p",limmat ? (de?"Werdhölzli · Das saisonale Monatsmittel ist keine Warnschwelle.":"Werdhölzli · The monthly mean is not an alert threshold."):"");
+    put("p",[attrs?.river_label,rows.depth && attrs.river_modelled ?
+      (de?"Lokale Schätzung, keine Warnschwelle.":"Local estimate, not an alert threshold."):""].filter(Boolean).join(" · "));
   }
           async buildCharts() {
     const current = ++this.generation;
@@ -208,6 +221,12 @@ class RiverCard extends HTMLElement {
         main.append(group);
         group.ontoggle = () => {
           if (!group.open || group.childElementCount>1 || current!==this.generation) return;
+          if (period==="day" && apex) {
+            const hint = document.createElement("p");
+            hint.textContent = de ? "Nur abgeschlossene Tage. Nach der Einrichtung werden zuerst Statistiken gesammelt." :
+              "Completed days only. New installations need time to collect statistics.";
+            group.append(hint);
+          }
           for (const options of chartOptions(title,ids.filter(Boolean),days,period,stats,apex,rain)) {
             const chart = helpers.createCardElement(options);
             chart.hass=this.current ;
@@ -231,7 +250,7 @@ class RiverStrategy extends HTMLElement {
   static noEditor = true;
   static getCreateSuggestions() { return {title:"River Monitor",icon:"mdi:waves"}; }
   static async generate(config                ,hass     ) {
-    const cards          = stations(hass).map(s=>({type:"custom:"+tag,...RiverCard.getStubConfig(hass),entity:s.entity_id}));
+    const cards          = stations(hass).map(s=>({type:"custom:"+tag,entity:s.entity_id}));
     if (!cards.length) cards.push({type:"markdown",content:"River Monitor · "+(hass.language?.startsWith("de")?"Messstelle einrichten und neu laden.":"Set up a station and reload.")});
     return {title:config.title || "River Monitor",views:[{title:"River Monitor",path:"overview",cards}]};
   }

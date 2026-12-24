@@ -2,8 +2,22 @@
   "config": {
     "step": {
       "user": {
-        "title": "River station",
-        "description": "Limmat queries LINDAS every 10 minutes for unassigned level and flow and Zurich every 15 minutes for temperature, using 398.80 m and 1938–2025 monthly means. Selected sensors override defaults. For other rivers disable Limmat and provide depth or level with a datum.",
+        "title": "River and gauge",
+        "description": "Add one entry per site. Each entry keeps the same station for its history.",
+        "data": {
+          "station": "Gauge"
+        }
+      },
+      "method": {
+        "title": "{station}",
+        "description": "Choose readings only if no calibration is available. The Werdhölzli model applies only to that site.",
+        "data": {
+          "method": "Depth method"
+        }
+      },
+      "site": {
+        "title": "{station}",
+        "description": "Optional sensors override automatic readings. Use simultaneous reference measurements only where water levels change equally. The site label does not alter the model.",
         "data": {
           "name": "Name",
           "level": "Water level (m)",
@@ -11,39 +25,50 @@
           "temperature": "Water temperature (°C)",
           "depth": "Depth (cm)",
           "average": "Long-term mean (cm)",
-          "limmat": "Limmat – enable BAFU 2099 and seasonal model",
-          "datum": "Riverbed datum (m)"
+          "datum": "Local reference in gauge elevation system (m)",
+          "site": "Depth location (local label)",
+          "ref_level": "Gauge level at reference time (m above sea level)",
+          "ref_depth": "Depth at this site at the same time (cm)"
         }
       }
     },
     "error": {
-      "need_depth": "Provide depth or both level and datum.",
       "recursive_source": "Choose a sensor outside River Monitor.",
       "missing_source": "Sensor missing.",
-      "invalid_unit": "Expected a number with compatible units."
+      "invalid_unit": "Expected a number with compatible units.",
+      "empty": "Enter a label."
     }
   },
   "options": {
     "step": {
-      "init": {
-        "title": "River station",
-        "description": "Limmat queries LINDAS every 10 minutes for unassigned level and flow and Zurich every 15 minutes for temperature, using 398.80 m and 1938–2025 monthly means. Selected sensors override defaults. For other rivers disable Limmat and provide depth or level with a datum.",
+      "method": {
+        "title": "{station}",
+        "description": "Choose readings only if no calibration is available. The Werdhölzli model applies only to that site.",
+        "data": {
+          "method": "Depth method"
+        }
+      },
+      "site": {
+        "title": "{station}",
+        "description": "Optional sensors override automatic readings. Use simultaneous reference measurements only where water levels change equally. The site label does not alter the model.",
         "data": {
           "level": "Water level (m)",
           "flow": "Discharge (m³/s)",
           "temperature": "Water temperature (°C)",
           "depth": "Depth (cm)",
           "average": "Long-term mean (cm)",
-          "limmat": "Limmat – enable BAFU 2099 and seasonal model",
-          "datum": "Riverbed datum (m)"
+          "datum": "Local reference in gauge elevation system (m)",
+          "site": "Depth location (local label)",
+          "ref_level": "Gauge level at reference time (m above sea level)",
+          "ref_depth": "Depth at this site at the same time (cm)"
         }
       }
     },
     "error": {
-      "need_depth": "Provide depth or both level and datum.",
       "recursive_source": "Choose a sensor outside River Monitor.",
       "missing_source": "Sensor missing.",
-      "invalid_unit": "Expected a number with compatible units."
+      "invalid_unit": "Expected a number with compatible units.",
+      "empty": "Enter a label."
     }
   },
   "entity": {

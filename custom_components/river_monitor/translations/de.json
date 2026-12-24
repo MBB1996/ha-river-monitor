@@ -2,8 +2,22 @@
   "config": {
     "step": {
       "user": {
-        "title": "Messstelle",
-        "description": "Limmat holt fehlende Pegel- und Abflussquellen alle 10 Minuten von LINDAS, die Temperatur alle 15 Minuten vom Kanton Zürich und verwendet 398.80 m sowie das Monatsmittel 1938–2025. Ausgewählte Sensoren haben Vorrang. Für andere Orte Limmat deaktivieren, direkte Tiefe oder Pegel mit Bezugshöhe wählen.",
+        "title": "Fluss und Messstation",
+        "description": "Pro Standort einen Eintrag erstellen. Die Messstation bleibt für dessen Verlauf fest.",
+        "data": {
+          "station": "Messstation"
+        }
+      },
+      "method": {
+        "title": "{station}",
+        "description": "Wie soll die Tiefe bestimmt werden? Ohne lokale Kalibrierung «Nur Messwerte» wählen. Werdhölzli verwendet die lokale Limmat-Kalibrierung.",
+        "data": {
+          "method": "Tiefenbestimmung"
+        }
+      },
+      "site": {
+        "title": "{station}",
+        "description": "Optionale Sensoren ersetzen die automatischen Werte. Für die Kalibrierung nur zeitgleiche Referenzwerte mit gleicher Pegeländerung verwenden. Die Standortbezeichnung verändert das Modell nicht.",
         "data": {
           "name": "Name",
           "level": "Pegel (m)",
@@ -11,39 +25,50 @@
           "temperature": "Wassertemperatur (°C)",
           "depth": "Wassertiefe (cm)",
           "average": "Langzeitmittel (cm)",
-          "limmat": "Limmat – BAFU 2099 und saisonales Modell aktivieren",
-          "datum": "Bezugshöhe der Flusssohle (m)"
+          "datum": "Lokale Bezugshöhe im Pegelsystem (m)",
+          "site": "Tiefenstandort (lokale Bezeichnung)",
+          "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
+          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)"
         }
       }
     },
     "error": {
-      "need_depth": "Tiefe oder Pegel mit Bezugshöhe angeben.",
       "recursive_source": "Keine River-Monitor-Sensoren verwenden.",
       "missing_source": "Sensor fehlt.",
-      "invalid_unit": "Zahl und passende Einheit erforderlich."
+      "invalid_unit": "Zahl und passende Einheit erforderlich.",
+      "empty": "Bezeichnung eingeben."
     }
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Messstelle",
-        "description": "Limmat holt fehlende Pegel- und Abflussquellen alle 10 Minuten von LINDAS, die Temperatur alle 15 Minuten vom Kanton Zürich und verwendet 398.80 m sowie das Monatsmittel 1938–2025. Ausgewählte Sensoren haben Vorrang. Für andere Orte Limmat deaktivieren, direkte Tiefe oder Pegel mit Bezugshöhe wählen.",
+      "method": {
+        "title": "{station}",
+        "description": "Wie soll die Tiefe bestimmt werden? Ohne lokale Kalibrierung «Nur Messwerte» wählen. Werdhölzli verwendet die lokale Limmat-Kalibrierung.",
+        "data": {
+          "method": "Tiefenbestimmung"
+        }
+      },
+      "site": {
+        "title": "{station}",
+        "description": "Optionale Sensoren ersetzen die automatischen Werte. Für die Kalibrierung nur zeitgleiche Referenzwerte mit gleicher Pegeländerung verwenden. Die Standortbezeichnung verändert das Modell nicht.",
         "data": {
           "level": "Pegel (m)",
           "flow": "Abfluss (m³/s)",
           "temperature": "Wassertemperatur (°C)",
           "depth": "Wassertiefe (cm)",
           "average": "Langzeitmittel (cm)",
-          "limmat": "Limmat – BAFU 2099 und saisonales Modell aktivieren",
-          "datum": "Bezugshöhe der Flusssohle (m)"
+          "datum": "Lokale Bezugshöhe im Pegelsystem (m)",
+          "site": "Tiefenstandort (lokale Bezeichnung)",
+          "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
+          "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)"
         }
       }
     },
     "error": {
-      "need_depth": "Tiefe oder Pegel mit Bezugshöhe angeben.",
       "recursive_source": "Keine River-Monitor-Sensoren verwenden.",
       "missing_source": "Sensor fehlt.",
-      "invalid_unit": "Zahl und passende Einheit erforderlich."
+      "invalid_unit": "Zahl und passende Einheit erforderlich.",
+      "empty": "Bezeichnung eingeben."
     }
   },
   "entity": {

@@ -1,60 +1,250 @@
-// Minimal native web component: no third-party runtime or CDN.
-interface State { entity_id: string; state: string; attributes: Record<string, unknown>; }
-interface Hass { states: Record<string, State>; formatEntityState?: (state: State) => string; }
-interface CardConfig { entity: string; name?: string; }
-const DOMAIN = "river_monitor";
-const NAME = "River Monitor";
-const TAG = "river-monitor-card";
-const STRATEGY = "river-monitor";
-const DOCS = "https://github.com/MBB1996/ha-river-monitor";
-class ReferenceCard extends HTMLElement {
-  private config?: CardConfig;
-  private currentHass?: Hass;
-  private heading: HTMLDivElement;
-  private value: HTMLDivElement;
+interface Reading {
+  entity_id: string;
+  state: string;
+  attributes: Record<string, string>;
+}
+interface Hass {
+  states: Record<string, Reading>;
+  language: string;
+  entities?: Record<string, {device_id?: string}>;
+}
+interface Config { entity: string; name?: string; rain?: string; rain24?: string; }
+const tag = "river-monitor-card";
+const metrics = ["temperature","depth","average","difference","relative","flow","level"];
+const labels = {
+  de: ["Temperatur","Tiefe","Langzeitmittel","Abweichung","Relativ","Abfluss","Pegel"],
+  en: ["Temperature","Depth","Long-term mean","Difference","Relative","Discharge","Level"]
+};
+function stations(hass: Hass) {
+  return Object.values(hass.states).filter(s => s.attributes.river_metric === "depth");
+}
+
+type Graph = HTMLElement & {hass: Hass};
+type Helpers = {createCardElement: (config:object)=>Graph};
+const host = window as unknown as {
+  loadCardHelpers:()=>Promise<Helpers>; customCards?:object[]; customStrategies?:object[]
+};
+
+function chartOptions(title:string, ids:string[], days:number, period:string, stats:string[], apex:boolean, rain=false):object[] {
+  if (!apex) {
+    if (rain) return [
+      ...chartOptions(title,[ids[0]],days,period,["change"],false),
+      ...chartOptions("m³/s",[ids[1]],days,period,["mean"],false)
+    ];
+    return [{type:"statistics-graph",title,entities:ids,days_to_show:days,period,
+      stat_types:stats,chart_type:stats.includes("change")?"bar":"line"}];
+  }
+  return [{type:"custom:apexcharts-card",header:{show:true,title},graph_span:days===1?"24h":days+"d",
+    ...(period==="day"?{span:{end:"day",offset:"-1d"}}:{}),
+    ...(rain?{yaxis:[{id:"rain",min:0},{id:"flow",opposite:true,min:0}]}:{}),
+    apex_config:{chart:{height:220,animations:{enabled:false},toolbar:{show:false}}},
+    series:ids.flatMap((entity,index)=>(rain?[index?"mean":"change"]:stats).map(stat=>({
+      entity,type:stat==="change"?"column":"line",extend_to:false,
+      ...(rain?{yaxis_id:index?"flow":"rain"}:{}),
+      ...(stats.length>1?{name:stat}:{}),
+      color:stat==="min"?"#8c939b":stat==="max"?"#b0a79c":index?"#69a99e":"#72a8c6",
+      stroke_width:stat==="mean"?3:1,statistics:{type:stat,period,align:"middle"}
+    }))) }];
+}
+
+class RiverCard extends HTMLElement {
+  private config?: Config;
+  private current?: Hass;
+  private signature = "";
+  private root = this.attachShadow({mode:"open"});
+  private dialog: HTMLDialogElement;
+  private charts: Graph[] = [];
+  private rows:Record<string,Reading> = {};
+  private generation = 0;
+
   constructor() {
     super();
-    const root = this.attachShadow({mode: "open"});
-    const style = document.createElement("style");
-    style.textContent = `ha-card{padding:16px;display:block}.heading{font-size:14px;color:var(--secondary-text-color)}.value{font-size:28px;font-weight:600;color:var(--primary-text-color);overflow-wrap:anywhere}`;
-    const card = document.createElement("ha-card");
-    this.heading = document.createElement("div"); this.heading.className = "heading";
-    this.value = document.createElement("div"); this.value.className = "value";
-    card.append(this.heading, this.value); root.append(style, card);
+    this.root.innerHTML = `
+    <style>
+      ha-card{display:block;border-radius:16px;overflow:hidden;box-shadow:none;border:1px solid var(--divider-color)}
+      button{cursor:pointer;color:inherit;background:none;border:0;text-align:left;font:inherit}
+      .tile{display:grid;grid-template-columns:1fr auto;gap:5px;padding:12px;width:100%;min-height:86px}
+      ha-icon{color:#72a8c6;--mdc-icon-size:22px}
+      strong{font-size:clamp(21px,2.5vw,29px);font-weight:650;grid-column:1/-1}
+      small,.tile span,p{color:var(--secondary-text-color);font-size:12px;line-height:1.4}
+      dialog{width:min(520px,92vw);max-height:85dvh;box-sizing:border-box;border:none;border-radius:20px;
+        padding:0 14px 14px;color:var(--primary-text-color);background:var(--ha-card-background,var(--card-background-color,#fff))}
+      dialog::backdrop{background:rgba(0,0,0,.5)}
+      header{position:sticky;top:0;background:inherit;z-index:2;display:flex;align-items:center;justify-content:space-between}
+      h2{font-size:21px;margin:14px 0}header button{font-size:26px;padding:8px}
+      section{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+      section button,article,details{border-radius:15px;border:1px solid var(--divider-color);padding:12px;min-width:0}
+      section strong{display:block;font-size:clamp(18px,4vw,25px);margin-top:6px}
+      article{grid-column:1/-1;line-height:1.6}
+      summary{cursor:pointer}details{margin-top:10px}details>*:not(summary){display:block;margin-top:10px}
+      @media(orientation:landscape) and (min-width:700px) and (max-width:1366px) and (max-height:850px){
+        .tile{padding:5px 8px;gap:2px;min-height:54px}strong{font-size:23px}ha-icon{--mdc-icon-size:18px}}
+    </style>
+    <ha-card><button class="tile"><span></span><ha-icon icon="mdi:water-thermometer"></ha-icon><strong></strong><small></small></button></ha-card>
+    <dialog aria-labelledby="station"><header><h2 id="station"></h2><button aria-label="Close / Schliessen">×</button></header>
+    <section></section><p></p><main></main></dialog>`;
+    this.dialog = this.root.querySelector("dialog")!;
+    this.root.querySelector<HTMLButtonElement>(".tile")!.onclick = () => {
+      this.dialog.showModal();
+      this.buildCharts();
+    };
+    this.dialog.querySelector("button")!.onclick = () => this.dialog.close();
+    this.dialog.onclose = () => {
+      this.generation++;
+      this.charts = [];
+      this.dialog.querySelector("main")!.replaceChildren();
+    };
   }
-  setConfig(config: CardConfig): void {
-    if (!config.entity || !config.entity.startsWith("sensor.")) throw new Error("Select a sensor entity.");
-    this.config = config; this.render();
+  static getStubConfig(hass: Hass) {
+    const auto = (id:string) => hass.states[id] ? id : undefined;
+    return {entity:stations(hass)[0]?.entity_id || "sensor.river_monitor_depth",
+      rain:auto("sensor.ecowitt_ws90_niederschlagsmenge"),rain24:auto("sensor.ws90_niederschlag_24h")};
   }
-  set hass(hass: Hass) { this.currentHass = hass; this.render(); }
-  private render(): void {
-    if (!this.config || !this.currentHass) return;
-    const state = this.currentHass.states[this.config.entity];
-    this.heading.textContent = this.config.name || String(state?.attributes.friendly_name ?? this.config.entity);
-    this.value.textContent = state ? (this.currentHass.formatEntityState?.(state) ?? `${state.state} ${state.attributes.unit_of_measurement ?? ""}`.trim()) : "—";
+  static getConfigForm() {
+    return {schema:[
+      {name:"entity",required:true,selector:{entity:{domain:"sensor",integration:"river_monitor"}}},
+      {name:"name",selector:{text:{}}},
+      ...["rain","rain24"].map(name=>({name,selector:{entity:{domain:"sensor"}}}))
+    ]};
   }
   getCardSize() { return 2; }
-  getGridOptions() { return {columns: 6, rows: 2, min_rows: 2}; }
-  static getConfigForm() { return {schema: [{name:"entity",required:true,selector:{entity:{domain:"sensor"}}},{name:"name",selector:{text:{}}}]}; }
-  static getStubConfig(hass: Hass) { return {entity: Object.values(hass.states).find(s=>s.attributes.reference_integration===DOMAIN)?.entity_id ?? Object.keys(hass.states).find(id=>id.startsWith("sensor.")) ?? "sensor.example"}; }
-}
-class ReferenceStrategy extends HTMLElement {
-  static noEditor = true;
-  static getCreateSuggestions() { return {title:NAME,icon:"mdi:view-dashboard"}; }
-  static async generate(config: {title?:string}, hass: Hass) {
-    const cards: object[] = Object.values(hass.states).filter(s=>s.attributes.reference_integration===DOMAIN).map(s=>({type:`custom:${TAG}`,entity:s.entity_id}));
-    if (!cards.length) cards.push({type:"markdown",content:"Add the integration and configure a numeric sensor first. Then reload this dashboard."});
-    return {title:config.title || NAME,views:[{title:NAME,path:"overview",cards}]};
+  getGridOptions() { return {columns:6,min_columns:3,rows:2}; }
+  setConfig(config:Config) {
+    if (!config.entity?.startsWith("sensor.")) throw new Error("Select a River Monitor sensor");
+    this.config = config;
+    this.render();
+  }
+  set hass(hass:Hass) {
+    this.current = hass;
+    for (const chart of this.charts) chart.hass = hass;
+    this.render();
+  }
+  private render() {
+    const hass = this.current, config = this.config;
+    if (!hass || !config) return;
+    const de = hass.language?.startsWith("de");
+    const names = de ? labels.de : labels.en;
+    const anchor = hass.states[config.entity];
+    const id = anchor?.attributes.river_monitor_id;
+    const device = hass.entities?.[config.entity]?.device_id;
+    const rows:Record<string,Reading> = {};
+    for (const state of Object.values(hass.states)) {
+      const key = state.attributes.river_metric;
+      if (metrics.includes(key) && (id ? state.attributes.river_monitor_id===id :
+          device && hass.entities?.[state.entity_id]?.device_id===device)) rows[key]=state;
+    }
+    const signature = JSON.stringify([rows,config,de,config.rain24 && hass.states[config.rain24]]);
+    if (signature===this.signature) return;
+    this.signature=signature;
+    this.rows=rows;
+    const attrs = Object.values(rows)[0]?.attributes;
+    const limmat = !!attrs?.river_limmat;
+    const title = config.name || attrs?.river_name || "River Monitor";
+    const show = (key:string) => {
+      const raw = rows[key]?.state;
+      if (!raw?.trim() || !Number.isFinite(Number(raw))) return "—";
+      const n = Number(raw);
+      const digits = key==="level"?2:["flow","temperature"].includes(key)?1:0;
+      return (key==="difference" && n>0?"+":"")+n.toLocaleString(de?"de-CH":"en-GB",
+        {minimumFractionDigits:digits,maximumFractionDigits:digits})+" "+(rows[key].attributes.unit_of_measurement || "");
+    };
+    const put = (selector:string,text:string) => {this.root.querySelector(selector)!.textContent=text;};
+    put(".tile span",title);
+    put("h2",title);
+    const primary = rows.temperature || limmat ? "temperature" : "depth";
+    put(".tile strong",show(primary));
+    put(".tile small",!attrs ? (de?"Quelle prüfen":"Check source") :
+      primary==="depth" ? names[1] : names[0]+(limmat?" · Letten":""));
+    const section = this.dialog.querySelector("section")!;
+    section.replaceChildren();
+    const box = (label:string,value:string,entityId:string) => {
+      const button = document.createElement("button");
+      const small = document.createElement("small");
+      small.textContent = label;
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      button.append(small,strong);
+      button.onclick = () => {
+        this.dialog.close();
+        this.dispatchEvent(new CustomEvent("hass-more-info",{bubbles:true,composed:true,detail:{entityId}}));
+      };
+      section.append(button);
+    };
+    for (const key of ["temperature","depth","flow","level"]) {
+      if (rows[key]) {
+        const name = key==="depth" && attrs.river_modelled ? (de?"Modellierte Tiefe":"Modelled depth") : names[metrics.indexOf(key)];
+        box(name + (limmat && key!=="depth"?key==="temperature"?" · Letten":" · Unterhard":""),show(key),rows[key].entity_id);
+      }
+      if (key==="depth" && rows.average) {
+        const comparison = document.createElement("article");
+        const change = Number(rows.relative?.state)-100;
+        const delta = Number.isFinite(change) ? " ("+(change>0?"+":"")+change+" %)" : "";
+        comparison.textContent = names[2]+" "+show("average")+" · "+names[3]+" "+show("difference")+delta+" · "+names[4]+" "+show("relative");
+        section.append(comparison);
+      }
+    }
+    if (config.rain24 && hass.states[config.rain24]) {
+      const rain = hass.states[config.rain24];
+      box(de?"Niederschlag · 24 h":"Rain · 24 h",rain.state+" "+(rain.attributes.unit_of_measurement||""),config.rain24);
+    }
+    put("p",limmat ? (de?"Oberengstringen / Werdhölzli · Das saisonale Monatsmittel ist keine Warnschwelle.":"Oberengstringen / Werdhölzli · The monthly mean is not an alert threshold."):"");
+  }
+  private async buildCharts() {
+    const current = ++this.generation;
+    const main = this.dialog.querySelector("main")!;
+    main.replaceChildren();
+    const de = this.current?.language?.startsWith("de");
+    const names = de ? labels.de : labels.en;
+    const apex = !!customElements.get("apexcharts-card");
+    const source = (key:string) => this.rows[key]?.attributes.river_source || this.rows[key]?.entity_id;
+    const range = ["min","mean","max"];
+    try {
+      const helpers = await host.loadCardHelpers();
+      if (current!==this.generation) return;
+      const add = (title:string,ids:string[],days:number,period:string,stats:string[],rain=false) => {
+        if (!ids[0]) return;
+        const group = document.createElement("details");
+        const heading = document.createElement("summary");
+        heading.textContent = title;
+        group.append(heading);
+        main.append(group);
+        group.ontoggle = () => {
+          if (!group.open || group.childElementCount>1 || current!==this.generation) return;
+          for (const options of chartOptions(title,ids.filter(Boolean),days,period,stats,apex,rain)) {
+            const chart = helpers.createCardElement(options);
+            chart.hass=this.current!;
+            group.append(chart);
+            this.charts.push(chart);
+          }
+        };
+      };
+      add(names[0]+" · 24 h",[source("temperature")],1,"5minute",["mean"]);
+      add(names[0]+" · 30 d",[source("temperature")],30,"day",range);
+      for (const days of [7,30]) add(names[1]+" · "+days+" d",[source("depth"),source("average")],days,"hour",["mean"]);
+      for (const key of ["flow","level"]) add(names[metrics.indexOf(key)]+" · 7 d",[source(key)],7,"day",range);
+      if (this.config?.rain && source("flow")) add(de?"Niederschlag und Abfluss · 30 d":"Rain and discharge · 30 d",[this.config.rain,source("flow")],30,"day",["change"],true);
+    } catch {
+      main.textContent = de?"Verlauf nicht verfügbar":"History unavailable";
+    }
   }
 }
-const registry = window as unknown as {customCards?: object[]; customStrategies?: object[]};
-if (!customElements.get(TAG)) {
-  customElements.define(TAG, ReferenceCard);
-  (registry.customCards ??= []).push({type:TAG,name:`${NAME} Card`,description:"Numeric reference sensor",preview:false,documentationURL:DOCS});
+
+class RiverStrategy extends HTMLElement {
+  static noEditor = true;
+  static getCreateSuggestions() { return {title:"River Monitor",icon:"mdi:waves"}; }
+  static async generate(config:{title?:string},hass:Hass) {
+    const cards:object[] = stations(hass).map(s=>({type:"custom:"+tag,...RiverCard.getStubConfig(hass),entity:s.entity_id}));
+    if (!cards.length) cards.push({type:"markdown",content:"River Monitor · "+(hass.language?.startsWith("de")?"Messstelle einrichten und neu laden.":"Set up a station and reload.")});
+    return {title:config.title || "River Monitor",views:[{title:"River Monitor",path:"overview",cards}]};
+  }
 }
-const strategyTag = `ll-strategy-dashboard-${STRATEGY}`;
-if (!customElements.get(strategyTag)) {
-  customElements.define(strategyTag, ReferenceStrategy);
-  (registry.customStrategies ??= []).push({type:STRATEGY,strategyType:"dashboard",name:NAME,description:"Reference dashboard",documentationURL:DOCS});
+if (!customElements.get(tag)) {
+  customElements.define(tag,RiverCard);
+  (host.customCards ??= []).push({type:tag,name:"River Monitor",description:"River depth, temperature and discharge",preview:true});
 }
-export {};
+const strategy = "ll-strategy-dashboard-river-monitor";
+if (!customElements.get(strategy)) {
+  customElements.define(strategy,RiverStrategy);
+  (host.customStrategies ??= []).push({type:"river-monitor",strategyType:"dashboard",name:"River Monitor",description:"All stations"});
+}
+export {chartOptions};

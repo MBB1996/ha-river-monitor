@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "tsc && node -e \"require('node:fs').renameSync('../custom_components/river_monitor/frontend/index.js','../custom_components/river_monitor/frontend/frontend.js')\""
+    "build": "tsc --noEmit && node build.mjs"
   },
   "devDependencies": {
     "typescript": "5.8.3"

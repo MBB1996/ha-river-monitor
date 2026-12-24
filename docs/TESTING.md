@@ -1,17 +1,9 @@
-# Release acceptance checklist
+# Runtime acceptance before release
 
-The included unit tests cover numeric parsing, not Home Assistant runtime. Before a release, use a separate HA test installation (target 2026.11+):
-
-- [ ] Install fresh, restart, check logs, add integration via UI in EN and DE.
-- [ ] Select valid numeric sensor; reject nonnumeric or self-referencing sensors.
-- [ ] Source updates propagate; missing/unavailable source marks result unavailable; zero remains zero.
-- [ ] Change source through Configure; verify stable output entity and no duplicate listeners.
-- [ ] Add multiple entries, restart, reload, remove one, remove all.
-- [ ] Register JS resource, add visual card and strategy, check mobile and dark/light mode.
-- [ ] Change source, reload dashboard, remove resource after uninstall; browser console clean.
-- [ ] Check diagnostics omit entity IDs, values and credentials; inspect logs.
-- [ ] Run CI, hassfest and HACS validation on GitHub; resolve failures.
-- [ ] Add domain-specific unit and HA integration tests (pytest-homeassistant-custom-component matching target HA) before publishing real functionality.
-- [ ] Test upgrade from previous release and rollback. Publish a matching release only after checks pass.
-
-The sample does not implement registry rename migration, historical storage, runtime HA fixture tests, or automatic frontend registration. These are production-project tasks, not pre-implemented capabilities.
+- Test on a separate Home Assistant 2026.11+ installation with Recorder enabled. Run hassfest and HACS validation.
+- Install with no matching entities. Confirm seven sensors on one device, including the modelled depth and the current seasonal mean. Compare the two endpoints with their source reports.
+- Check 10 and 15 minute polls independently. Disconnect each endpoint, verify partial availability and recovery. Check month rollover in Europe/Zurich.
+- Reconfigure using local sensors and verify there is no polling for fully assigned sources. Test cm/m, zero, unknown, invalid units and recursive references.
+- Test two devices, options reload, restart and removal. Check timer cleanup, old demo migration, diagnostics and the browser console.
+- Refresh, add the tile, open and dismiss its dialog on desktop and landscape tablet. Verify 24h, 7d and 30d graphs with and without ApexCharts, with and without rain, and with an empty Recorder.
+- Verify the strategy only lists this integration's devices and original dashboards are untouched.

@@ -6,12 +6,13 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "frontend",
     "http"
   ],
   "documentation": "https://github.com/MBB1996/ha-river-monitor",
   "integration_type": "service",
-  "iot_class": "calculated",
+  "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/MBB1996/ha-river-monitor/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

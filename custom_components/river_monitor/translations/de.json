@@ -2,33 +2,73 @@
   "config": {
     "step": {
       "user": {
-        "title": "Referenzsensor einrichten",
-        "description": "Wähle einen numerischen Sensor für das lesende Beispiel.",
+        "title": "Messstelle",
+        "description": "Limmat holt fehlende Pegel- und Abflussquellen alle 10 Minuten von LINDAS, die Temperatur alle 15 Minuten vom Kanton Zürich und verwendet 398.80 m sowie das Monatsmittel 1938–2025. Ausgewählte Sensoren haben Vorrang. Für andere Orte Limmat deaktivieren, direkte Tiefe oder Pegel mit Bezugshöhe wählen.",
         "data": {
           "name": "Name",
-          "source_entity": "Quellsensor"
+          "level": "Pegel (m)",
+          "flow": "Abfluss (m³/s)",
+          "temperature": "Wassertemperatur (°C)",
+          "depth": "Wassertiefe (cm)",
+          "average": "Langzeitmittel (cm)",
+          "limmat": "Limmat – BAFU 2099 und saisonales Modell aktivieren",
+          "datum": "Bezugshöhe der Flusssohle (m)"
         }
       }
     },
     "error": {
-      "missing_source": "Wähle einen vorhandenen Sensor.",
-      "recursive_source": "Wähle keinen Sensor dieser Integration.",
-      "not_numeric": "Wähle einen numerischen Sensor."
+      "need_depth": "Tiefe oder Pegel mit Bezugshöhe angeben.",
+      "recursive_source": "Keine River-Monitor-Sensoren verwenden.",
+      "missing_source": "Sensor fehlt.",
+      "invalid_unit": "Zahl und passende Einheit erforderlich."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Quelle ändern",
+        "title": "Messstelle",
+        "description": "Limmat holt fehlende Pegel- und Abflussquellen alle 10 Minuten von LINDAS, die Temperatur alle 15 Minuten vom Kanton Zürich und verwendet 398.80 m sowie das Monatsmittel 1938–2025. Ausgewählte Sensoren haben Vorrang. Für andere Orte Limmat deaktivieren, direkte Tiefe oder Pegel mit Bezugshöhe wählen.",
         "data": {
-          "source_entity": "Quellsensor"
+          "level": "Pegel (m)",
+          "flow": "Abfluss (m³/s)",
+          "temperature": "Wassertemperatur (°C)",
+          "depth": "Wassertiefe (cm)",
+          "average": "Langzeitmittel (cm)",
+          "limmat": "Limmat – BAFU 2099 und saisonales Modell aktivieren",
+          "datum": "Bezugshöhe der Flusssohle (m)"
         }
       }
     },
     "error": {
-      "missing_source": "Wähle einen vorhandenen Sensor.",
-      "recursive_source": "Wähle keinen Sensor dieser Integration.",
-      "not_numeric": "Wähle einen numerischen Sensor."
+      "need_depth": "Tiefe oder Pegel mit Bezugshöhe angeben.",
+      "recursive_source": "Keine River-Monitor-Sensoren verwenden.",
+      "missing_source": "Sensor fehlt.",
+      "invalid_unit": "Zahl und passende Einheit erforderlich."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "level": {
+        "name": "Pegel"
+      },
+      "flow": {
+        "name": "Abfluss"
+      },
+      "temperature": {
+        "name": "Wassertemperatur"
+      },
+      "depth": {
+        "name": "Wassertiefe"
+      },
+      "average": {
+        "name": "Langzeitmittel"
+      },
+      "difference": {
+        "name": "Abweichung"
+      },
+      "relative": {
+        "name": "Relativ zum Mittel"
+      }
     }
   }
 }

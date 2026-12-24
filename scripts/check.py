@@ -23,4 +23,21 @@ assert (folder / "frontend/frontend.js").is_file()
 if args.release:
     assert args.release.lstrip("v") == manifest["version"], "Release tag and manifest version differ"
     assert ("YOUR_GITHUB_" + "USER") not in json.dumps(manifest), "Customize the repository first"
+translations = folder / "translations"
+strings = json.loads((folder / "strings.json").read_text(encoding="utf-8"))
+
+
+def keys(data, prefix=""):
+    for key, value in data.items():
+        if isinstance(value, dict):
+            yield from keys(value, prefix + key + ".")
+        else:
+            yield prefix + key
+
+
+for language in ("en", "de"):
+    translated = json.loads((translations / f"{language}.json").read_text(encoding="utf-8"))
+    assert set(keys(strings)) == set(keys(translated)), f"Incomplete {language} translations"
+assert "frontend" in manifest["dependencies"]
+assert folder.name.replace("_", "-") + "-card" in (folder / "frontend/frontend.js").read_text(encoding="utf-8")
 print(f"Validated {folder.name} {manifest['version']}")

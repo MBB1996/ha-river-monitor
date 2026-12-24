@@ -1,5 +1,6 @@
 {
   "name": "River Monitor",
   "homeassistant": "2026.11.0",
-  "render_readme": true
+  "render_readme": true,
+  "country": "CH"
 }

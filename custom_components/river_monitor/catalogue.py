@@ -48,3 +48,13 @@ def temp_label(config):
     if number == "letten":
         return "Letten"
     return SNAPSHOT.get(number, {}).get("site") or config.get("metadata", {}).get("site", number)
+
+
+def nearest(items, latitude, longitude):
+    """swisstopo WGS84 → LV95 approximation for ranking, never for altitudes."""
+    a = (latitude * 3600 - 169028.66) / 10000
+    b = (longitude * 3600 - 26782.5) / 10000
+    east = 2600072.37 + 211455.93*b - 10938.51*b*a - 0.36*b*a*a - 44.54*b**3
+    north = 1200147.07 + 308807.95*a + 3745.25*b*b + 76.63*a*a - 194.56*b*b*a + 119.79*a**3
+    return sorted((math.hypot(east-row["x"], north-row["y"])/1000, key)
+                  for key, row in items.items() if row.get("x") and row.get("y"))[:12]

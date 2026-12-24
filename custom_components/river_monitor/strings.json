@@ -31,6 +31,19 @@
           "ref_depth": "Depth at this site at the same time (cm)",
           "temp_station": "Temperature source (check location)"
         }
+      },
+      "map": {
+        "title": "Choose a point on the map",
+        "description": "The point is used only for local search and is discarded.",
+        "data": {
+          "point": "Search point"
+        }
+      },
+      "nearby": {
+        "title": "Stations by straight-line distance",
+        "data": {
+          "station": "Station"
+        }
       }
     },
     "error": {

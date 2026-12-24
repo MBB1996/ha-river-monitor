@@ -7,7 +7,7 @@ from homeassistant.helpers import entity_registry as er, selector
 from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
 from .stations import normalise
-from .catalogue import SNAPSHOT, label, temp_station, temp_label
+from .catalogue import SNAPSHOT, label, nearest, temp_label
 from .public_data import get_catalogue
 
 
@@ -125,16 +125,36 @@ class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         if user_input is not None:
             self.station = user_input["station"]
+            if self.station == "map":
+                return await self.async_step_map()
             self.metadata = self.items.get(self.station, {})
             self.previous = {}
             return await self.async_step_method()
         self.items = await get_catalogue(self.hass)
         items = {key: f"{label(info)} · {info.get('area', '')} ({key})"
                  for key, info in sorted(self.items.items(), key=lambda t: label(t[1]))}
+        items = {"map": "Karte / Map / Carte / Mappa", **items}
         items["local"] = "Home Assistant · " + (
             "Eigene Sensoren" if self.hass.config.language.startswith("de") else "Local sensors")
         return self.async_show_form(step_id="user", data_schema=vol.Schema({
             vol.Required("station", default="2099"): dropdown(items)
+        }))
+
+    async def async_step_map(self, user_input=None):
+        if user_input is not None:
+            point = user_input["point"]
+            self.nearby = {k: f"{distance:.1f} km · {label(self.items[k])} ({k})"
+                           for distance, k in nearest(self.items, point["latitude"], point["longitude"])}
+            return await self.async_step_nearby()
+        return self.async_show_form(step_id="map", data_schema=vol.Schema({
+            vol.Required("point"): selector.LocationSelector()
+        }))
+
+    async def async_step_nearby(self, user_input=None):
+        if user_input is not None:
+            return await self.async_step_user(user_input)
+        return self.async_show_form(step_id="nearby", data_schema=vol.Schema({
+            vol.Required("station"): dropdown(self.nearby)
         }))
 
     @staticmethod

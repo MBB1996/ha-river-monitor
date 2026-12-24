@@ -31,6 +31,19 @@
           "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
           "temp_station": "Temperaturquelle (Messort beachten)"
         }
+      },
+      "map": {
+        "title": "Ort auf der Karte wählen",
+        "description": "Der Punkt dient nur zur lokalen Suche und wird nicht gespeichert.",
+        "data": {
+          "point": "Suchpunkt"
+        }
+      },
+      "nearby": {
+        "title": "Messstationen nach Luftlinie",
+        "data": {
+          "station": "Station"
+        }
       }
     },
     "error": {

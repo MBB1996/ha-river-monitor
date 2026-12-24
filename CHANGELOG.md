@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+Select a point on a map and choose among the twelve closest gauges.
+
 ## 0.4.0
 
 Refresh Swiss stations from FOEN with a bundled fallback and selectable public thermometers.

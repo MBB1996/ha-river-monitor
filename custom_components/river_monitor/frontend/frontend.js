@@ -96,9 +96,7 @@ class RiverCard extends HTMLElement {
     };
   }
   static getStubConfig(hass      ) {
-    const auto = (id       ) => hass.states[id] ? id : undefined;
-    return {entity:stations(hass)[0]?.entity_id || "sensor.river_monitor_depth",
-      rain:auto("sensor.ecowitt_ws90_niederschlagsmenge"),rain24:auto("sensor.ws90_niederschlag_24h")};
+    return {entity:stations(hass)[0]?.entity_id || "sensor.river_monitor_depth"};
   }
   static getConfigForm() {
     return {schema:[
@@ -187,7 +185,7 @@ class RiverCard extends HTMLElement {
       const rain = hass.states[config.rain24];
       box(de?"Niederschlag · 24 h":"Rain · 24 h",rain.state+" "+(rain.attributes.unit_of_measurement||""),config.rain24);
     }
-    put("p",limmat ? (de?"Oberengstringen / Werdhölzli · Das saisonale Monatsmittel ist keine Warnschwelle.":"Oberengstringen / Werdhölzli · The monthly mean is not an alert threshold."):"");
+    put("p",limmat ? (de?"Werdhölzli · Das saisonale Monatsmittel ist keine Warnschwelle.":"Werdhölzli · The monthly mean is not an alert threshold."):"");
   }
           async buildCharts() {
     const current = ++this.generation;

@@ -8,15 +8,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components/
 import logic
 
 HEADER = "measurementTime,discharge,waterLevel\r\n"
-NOW = datetime(2026, 12, 24, 12, 10, tzinfo=timezone.utc)
+NOW = datetime(2020, 12, 15, 12, 10, tzinfo=timezone.utc)
 
 
 class RiverTest(unittest.TestCase):
     def test_snapshot(self):
-        values = logic.parse_observation(HEADER + '"2026-12-24T13:00:00+01:00","52.865","399.943"', NOW)
+        values = logic.parse_observation(HEADER + '"2020-12-15T13:00:00+01:00","50.125","399.940"', NOW)
         values["average"] = logic.seasonal_depth(12)
         self.assertEqual(logic.calculate(values, 398.8), {
-            "level": 399.943, "flow": 52.865, "depth": 114, "average": 132,
+            "level": 399.940, "flow": 50.125, "depth": 114, "average": 132,
             "difference": -18, "relative": 86,
         })
 
@@ -33,12 +33,12 @@ class RiverTest(unittest.TestCase):
         self.assertNotIn("relative", out)
 
     def test_partial(self):
-        values = logic.parse_observation(HEADER + "2026-12-24T12:00:00Z,0,", NOW)
+        values = logic.parse_observation(HEADER + "2020-12-15T12:00:00Z,0,", NOW)
         self.assertEqual(values, {"flow":0, "level":None})
         self.assertIsNone(logic.calculate(values,398.8)["depth"])
 
     def test_reject_stale_or_malformed(self):
-        for text in ("<html>", HEADER, HEADER+"2026-12-22T12:00:00Z,3,400", HEADER+"invalid,3,400"):
+        for text in ("<html>", HEADER, HEADER+"2020-12-12T12:00:00Z,3,400", HEADER+"invalid,3,400"):
             with self.assertRaises(ValueError):
                 logic.parse_observation(text, NOW)
 

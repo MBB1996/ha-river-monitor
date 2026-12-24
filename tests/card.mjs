@@ -19,3 +19,4 @@ const [chart] = chartOptions("Rain",ids,30,"day",["change"],true,true);
 assert.equal(chart.span.offset,"-1d");
 assert.deepEqual(chart.series.map(s=>s.statistics.type),["change","mean"]);
 assert.equal(chartOptions("Temp",["sensor.temp"],1,"5minute",["mean"],false)[0].period,"5minute");
+assert.deepEqual(card.getStubConfig(hass), {entity:"sensor.a"});

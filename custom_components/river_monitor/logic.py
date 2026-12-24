@@ -61,7 +61,7 @@ MONTHLY_FLOW = (70, 74, 76, 93, 125, 145, 131, 109, 94, 76, 74, 74)
 
 
 def seasonal_depth(month):
-    """Local linear calibration for Oberengstringen / Werdhölzli only."""
+    """Local linear calibration for Werdhölzli only."""
     if not 1 <= month <= 12:
         raise ValueError("Invalid month")
     return round((0.528227 + 0.01070234 * MONTHLY_FLOW[month - 1]) * 100)

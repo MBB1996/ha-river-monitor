@@ -1,10 +1,10 @@
-"""Discover the Limmat preset locally and support arbitrary river gauges."""
+"""Offer the Limmat preset and support arbitrary river gauges."""
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er, selector
 
-from .const import DEFAULT_NAME, DOMAIN, PRESET, UNITS
+from .const import DEFAULT_NAME, DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
 
 
@@ -13,7 +13,7 @@ def form(flow, step, defaults, errors):
     if step == "user":
         fields[vol.Required("name", default=defaults.get("name", "River Monitor"))] = str
     fields[vol.Required("limmat", default=defaults.get("limmat", False))] = bool
-    for key in (*PRESET, "datum"):
+    for key in (*SOURCE_KEYS, "datum"):
         field = vol.Optional(key, description={"suggested_value": defaults[key]} if key in defaults else {})
         fields[field] = (vol.Coerce(float) if key == "datum" else
                          selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")))
@@ -25,7 +25,7 @@ def validate(hass, data):
     if not data.get("limmat") and not data.get("depth") and (not data.get("level") or parse_numeric(data.get("datum")) is None):
         errors["base"] = "need_depth"
     registry = er.async_get(hass)
-    for key in PRESET:
+    for key in SOURCE_KEYS:
         if not (entity_id := data.get(key)):
             continue
         item = registry.async_get(entity_id)
@@ -45,8 +45,7 @@ class RiverFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        defaults = {k: v for k, v in PRESET.items() if self.hass.states.get(v)}
-        defaults.update(name=DEFAULT_NAME, limmat=True)
+        defaults = {"name": DEFAULT_NAME, "limmat": True}
         errors = {}
         if user_input is not None:
             errors = validate(self.hass, user_input)

@@ -11,7 +11,7 @@ from homeassistant.helpers.event import async_track_state_change_event, async_tr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, CoordinatorEntity
 
 from .api import fetch_limmat, fetch_temperature
-from .const import DOMAIN, PRESET, UNITS
+from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import calculate, convert, seasonal_depth
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,7 +24,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         from .legacy import async_setup_entry as setup_demo
         await setup_demo(hass, entry, async_add_entities)
         return
-    sources = {key: config[key] for key in PRESET if config.get(key)}
+    sources = {key: config[key] for key in SOURCE_KEYS if config.get(key)}
     limmat = config.get("limmat", False)
     datum = config.get("datum", 398.80 if limmat else None)
     remote = limmat and not {"level", "flow"} <= sources.keys()

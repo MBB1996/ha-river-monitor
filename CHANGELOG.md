@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+Compare level and flow over one, six and 24 hours per device.
+
 ## 0.6.0
 
 Add historical monthly means, surveyed bed lookup and editable elevation and level references.

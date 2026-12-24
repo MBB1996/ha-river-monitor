@@ -130,6 +130,24 @@
       },
       "temp_mean": {
         "name": "Monthly mean temperature"
+      },
+      "level_change_1h": {
+        "name": "Level Δ 1 h"
+      },
+      "level_change_6h": {
+        "name": "Level Δ 6 h"
+      },
+      "level_change_24h": {
+        "name": "Level Δ 24 h"
+      },
+      "flow_change_1h": {
+        "name": "Discharge Δ 1 h"
+      },
+      "flow_change_6h": {
+        "name": "Discharge Δ 6 h"
+      },
+      "flow_change_24h": {
+        "name": "Discharge Δ 24 h"
       }
     }
   }

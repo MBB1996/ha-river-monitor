@@ -130,6 +130,24 @@
       },
       "temp_mean": {
         "name": "Monatsmittel Temperatur"
+      },
+      "level_change_1h": {
+        "name": "Pegel Δ 1 h"
+      },
+      "level_change_6h": {
+        "name": "Pegel Δ 6 h"
+      },
+      "level_change_24h": {
+        "name": "Pegel Δ 24 h"
+      },
+      "flow_change_1h": {
+        "name": "Abfluss Δ 1 h"
+      },
+      "flow_change_6h": {
+        "name": "Abfluss Δ 6 h"
+      },
+      "flow_change_24h": {
+        "name": "Abfluss Δ 24 h"
       }
     }
   }

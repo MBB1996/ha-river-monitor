@@ -174,3 +174,25 @@ def match_bed(point, rows):
         return None
     return dict(datum=height, date=point["surveyDate"][:10], distance=round(point["distance"], 1),
                 stream=point["gwlNo"], address=point["gewissAddress"])
+
+
+def changes(samples, now, values):
+    """Use a bounded, per-entry series. Missing endpoints stay unavailable."""
+    while samples and samples[0][0] < now - 24*3600 - 720:
+        samples.popleft()
+    current = {key: values.get(key) for key in ("level", "flow")}
+    if not samples or now - samples[-1][0] >= 300:
+        samples.append((now, current))
+    result = {}
+    for hours in (1, 6, 24):
+        target = now - hours*3600
+        if samples[0][0] > target + 30:
+            continue
+        stamp, before = min(samples, key=lambda pair: abs(pair[0] - target))
+        if abs(stamp - target) > 720:
+            continue
+        for key, value in current.items():
+            if value is not None and before.get(key) is not None:
+                factor = 100 if key == "level" else 1
+                result[f"{key}_change_{hours}h"] = round((value-before[key])*factor, 3)
+    return result

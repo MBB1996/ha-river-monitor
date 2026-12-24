@@ -1,5 +1,7 @@
 """One local subscription per river, with independent availability per metric."""
 import asyncio
+from collections import deque
+from time import monotonic
 from datetime import datetime, timedelta
 import logging
 from zoneinfo import ZoneInfo
@@ -16,7 +18,7 @@ from .catalogue import SNAPSHOT, label, temp_station, temp_label
 from .public_data import live, history
 from .climate import NORMALS
 from .stations import normalise, metrics, reference, seasonal
-from .logic import calculate, convert, seasonal_depth
+from .logic import changes, calculate, convert, seasonal_depth
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +34,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
     station = config["station"]
     datum = reference(config)
     keys = metrics(config)
+    samples = deque(maxlen=300)
+    keys.update(f"{k}_change_{h}h" for k in ("level", "flow") if k in keys for h in (1, 6, 24))
     network_keys = {"level", "flow"}
     thermometer = temp_station(config)
     if station == thermometer:
@@ -70,6 +74,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
                                   UNITS[key]) if state else None
         if values.get("level") is not None and mean is not None:
             values["level_delta"] = round((values["level"] - mean)*100, 1)
+        values.update(changes(samples, monotonic(), values))
         coordinator.async_set_updated_data(calculate(values, datum))
 
     async def refresh(now=None):
@@ -109,8 +114,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entry.async_on_unload(async_track_time_interval(hass, refresh_temperature, timedelta(minutes=15)))
     else:
         await refresh()
-    if station != "local":
-        entry.async_on_unload(async_track_time_interval(hass, refresh, timedelta(minutes=10)))
+    entry.async_on_unload(async_track_time_interval(hass, refresh, timedelta(minutes=10)))
     if station != "local":
         entry.async_create_background_task(hass, refresh_history(), "River monthly means")
         entry.async_on_unload(async_track_time_interval(hass, refresh_history, timedelta(days=1)))

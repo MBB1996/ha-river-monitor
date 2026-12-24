@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0
+## 1.3.1
 
 Add a local Swiss map with grouped station pins, keyboard controls and integrated details.
 

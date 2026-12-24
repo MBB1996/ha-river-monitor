@@ -8,7 +8,7 @@ from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
 from .stations import normalise
 from .catalogue import SNAPSHOT, label, nearest, temp_label
-from .public_data import get_catalogue
+from .public_data import get_catalogue, survey
 
 
 def dropdown(items):
@@ -28,7 +28,7 @@ def validate(hass, data):
     for key in ("site", "name"):
         if key in data and not data[key].strip():
             errors[key] = "empty"
-    for key in ("ref_level", "ref_depth", "datum"):
+    for key in ("ref_level", "ref_depth", "datum", "level_ref", "height"):
         if key in data and parse_numeric(data[key]) is None:
             errors[key] = "invalid_unit"
     registry = er.async_get(hass)
@@ -66,7 +66,14 @@ class StationSteps:
         }
         if self.station == "2099":
             methods["werd"] = "Werdhölzli · 398.80 m"
-        default = self.previous.get("method", "werd" if self.station == "2099" else "off")
+        self.profile = self.previous.get("profile") or await survey(self.hass, self.metadata)
+        if self.profile:
+            bed = self.profile
+            methods["profile"] = f'BAFU · {bed["datum"]} m · {bed["date"]} · Δ {bed["distance"]} m'
+        preferred = "profile" if self.profile else "off"
+        default = self.previous.get("method", "werd" if self.station == "2099" else preferred)
+        if default not in methods:
+            default = preferred
         return self.async_show_form(step_id="method", data_schema=vol.Schema({
             vol.Required("method", default=default): dropdown(methods)
         }), description_placeholders={"station": self.label})
@@ -76,12 +83,20 @@ class StationSteps:
         if user_input is not None:
             data = {**user_input, "station": self.station, "method": self.method}
             data["metadata"] = self.metadata
+            if self.method == "profile":
+                data["profile"] = self.profile
+                data["site"] = self.label
             errors = validate(self.hass, data)
             if not errors:
                 title = data.pop("name", "").strip()
                 return self.async_create_entry(title=title, data=data)
 
-        defaults = self.previous if user_input is None else user_input
+        defaults = dict(self.previous if user_input is None else user_input)
+        if self.method == "datum" and self.profile:
+            defaults.setdefault("datum", self.profile["datum"])
+            defaults.setdefault("site", self.label)
+        if "elevation" in self.metadata:
+            defaults.setdefault("height", self.metadata["elevation"])
         fields = {}
 
         def field(key, kind, required=False):
@@ -99,6 +114,8 @@ class StationSteps:
         elif self.method == "datum":
             field("datum", vol.Coerce(float), True)
         if self.station != "local":
+            field("level_ref", vol.Coerce(float))
+            field("height", vol.Coerce(float))
             choices = {"auto": "Auto · " + temp_label({"station": self.station, "metadata": self.metadata}),
                        self.station: self.label, "letten": "Limmat · Letten"}
             choices.update({k: f"{label(v)} ({k})" for k, v in sorted(

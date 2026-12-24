@@ -13,7 +13,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Coor
 from .api import fetch_gauge, fetch_temperature
 from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .catalogue import SNAPSHOT, label, temp_station, temp_label
-from .public_data import live
+from .public_data import live, history
+from .climate import NORMALS
 from .stations import normalise, metrics, reference, seasonal
 from .logic import calculate, convert, seasonal_depth
 
@@ -39,6 +40,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = DataUpdateCoordinator(hass, _LOGGER, name=entry.title, config_entry=entry)
     observation = {}
     temperature = None
+    metadata = config.get("metadata") or SNAPSHOT.get(station, {})
+    normals = NORMALS.get(station, {})
+    thermal = NORMALS.get(thermometer, {})
+    archive = {}
+    if thermometer == "letten":
+        keys.discard("temp_mean")
     remote_temp = thermometer == "letten" and "temperature" not in sources
 
     @callback
@@ -46,12 +53,23 @@ async def async_setup_entry(hass, entry, async_add_entities):
         values = dict(observation)
         if remote_temp:
             values["temperature"] = temperature
+        month = datetime.now(ZoneInfo("Europe/Zurich")).month
+        values["height"] = config.get("height", metadata.get("elevation"))
+        values["datum"] = datum
+        values["flow_mean"] = (normals["means"][month-1] if "means" in normals else archive.get(("Q", month)))
+        values["temp_mean"] = (thermal["tmeans"][month-1] if "tmeans" in thermal else
+                               archive.get(("WT", month)) if station == thermometer else None)
+        mean = values["level_mean"] = config.get("level_ref", archive.get(("W", month)))
+        if mean is not None and datum is not None and mean >= datum:
+            values["average"] = round((mean - datum)*100)
         if seasonal(config):
-            values["average"] = seasonal_depth(datetime.now(ZoneInfo("Europe/Zurich")).month)
+            values["average"] = seasonal_depth(month)
         for key, entity_id in sources.items():
             state = hass.states.get(entity_id)
             values[key] = convert(state.state, state.attributes.get("unit_of_measurement"),
                                   UNITS[key]) if state else None
+        if values.get("level") is not None and mean is not None:
+            values["level_delta"] = round((values["level"] - mean)*100, 1)
         coordinator.async_set_updated_data(calculate(values, datum))
 
     async def refresh(now=None):
@@ -76,6 +94,14 @@ async def async_setup_entry(hass, entry, async_add_entities):
         temperature = await fetch_temperature(hass)
         update()
 
+    async def refresh_history(now=None):
+        year = datetime.now(ZoneInfo("Europe/Zurich")).year
+        result = await history(hass, station, year)
+        if result:
+            archive.clear()
+            archive.update(result)
+            update()
+
     if sources:
         entry.async_on_unload(async_track_state_change_event(hass, list(sources.values()), update))
     if remote_temp:
@@ -85,6 +111,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
         await refresh()
     if station != "local":
         entry.async_on_unload(async_track_time_interval(hass, refresh, timedelta(minutes=10)))
+    if station != "local":
+        entry.async_create_background_task(hass, refresh_history(), "River monthly means")
+        entry.async_on_unload(async_track_time_interval(hass, refresh_history, timedelta(days=1)))
     async_add_entities(RiverSensor(coordinator, entry, key) for key in UNITS if key in keys)
 
 
@@ -102,6 +131,10 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
         self._attr_native_unit_of_measurement = UNITS[key]
         config = normalise(entry.options or entry.data)
         self._attr_extra_state_attributes = {
+            "river_profile": config.get("profile"),
+            "river_reference": config.get("level_ref"),
+            "river_period": (NORMALS.get(config["station"], {}).get("period") if key == "flow_mean"
+                             else NORMALS.get(temp_station(config), {}).get("tperiod") if key == "temp_mean" else None),
             "river_station": config["station"],
             "river_label": label(config.get("metadata") or SNAPSHOT.get(config["station"], {})),
             "river_site": "Werdhölzli" if config["method"] == "werd" else config.get("site", ""),

@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "Wie soll die Tiefe bestimmt werden? Ohne lokale Kalibrierung «Nur Messwerte» wählen. Werdhölzli verwendet die lokale Limmat-Kalibrierung.",
+        "description": "BAFU zeigt die mittlere Sohle, das Messdatum und den Profilabstand bis 50 m, sofern verfügbar. Zum Überschreiben Bezugshöhe wählen. Die Stationshöhe dient nur zur Information.",
         "data": {
           "method": "Tiefenbestimmung"
         }
@@ -29,7 +29,9 @@
           "site": "Tiefenstandort (lokale Bezeichnung)",
           "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
           "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
-          "temp_station": "Temperaturquelle (Messort beachten)"
+          "temp_station": "Temperaturquelle (Messort beachten)",
+          "height": "Stationshöhe in m ü. M. (Information)",
+          "level_ref": "Referenzpegel in m ü. M. (leer für Monatsmittel)"
         }
       },
       "map": {
@@ -57,7 +59,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "Wie soll die Tiefe bestimmt werden? Ohne lokale Kalibrierung «Nur Messwerte» wählen. Werdhölzli verwendet die lokale Limmat-Kalibrierung.",
+        "description": "BAFU zeigt die mittlere Sohle, das Messdatum und den Profilabstand bis 50 m, sofern verfügbar. Zum Überschreiben Bezugshöhe wählen. Die Stationshöhe dient nur zur Information.",
         "data": {
           "method": "Tiefenbestimmung"
         }
@@ -75,7 +77,9 @@
           "site": "Tiefenstandort (lokale Bezeichnung)",
           "ref_level": "Pegel zum Referenzzeitpunkt (m ü. M.)",
           "ref_depth": "Tiefe am Standort zur gleichen Zeit (cm)",
-          "temp_station": "Temperaturquelle (Messort beachten)"
+          "temp_station": "Temperaturquelle (Messort beachten)",
+          "height": "Stationshöhe in m ü. M. (Information)",
+          "level_ref": "Referenzpegel in m ü. M. (leer für Monatsmittel)"
         }
       }
     },
@@ -108,6 +112,24 @@
       },
       "relative": {
         "name": "Relativ zum Mittel"
+      },
+      "height": {
+        "name": "Stationshöhe"
+      },
+      "datum": {
+        "name": "Bezugshöhe Tiefe"
+      },
+      "level_mean": {
+        "name": "Referenzpegel"
+      },
+      "level_delta": {
+        "name": "Pegelabweichung"
+      },
+      "flow_mean": {
+        "name": "Monatsmittel Abfluss"
+      },
+      "temp_mean": {
+        "name": "Monatsmittel Temperatur"
       }
     }
   }

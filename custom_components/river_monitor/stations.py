@@ -36,6 +36,8 @@ def reference(config):
     method = config["method"]
     if method == "werd" and config["station"] == "2099":
         return 398.8
+    if method == "profile":
+        return config["profile"]["datum"]
     if method == "datum":
         return config["datum"]
     if method == "pair":
@@ -53,12 +55,14 @@ def metrics(config):
     station = config["station"]
     keys = {key for key in ("temperature", "level", "flow") if config.get(key)}
     if station != "local":
-        keys.update(("level", "flow"))
-        if station != "local":
-            keys.add("temperature")
+        keys.update(("level", "flow", "temperature", "height", "level_mean", "level_delta", "flow_mean"))
+        if not config.get("temperature") and config.get("temp_station", "auto" if station != "2099" else "letten") != "letten":
+            keys.add("temp_mean")
+    if reference(config) is not None:
+        keys.add("datum")
     if config["method"] != "off":
         keys.add("depth")
-        if seasonal(config) or config.get("average"):
+        if seasonal(config) or config.get("average") or (station != "local" and reference(config) is not None):
             keys.update(("average", "relative", "difference"))
     return keys
 

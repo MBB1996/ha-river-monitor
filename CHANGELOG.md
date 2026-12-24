@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+Add historical monthly means, surveyed bed lookup and editable elevation and level references.
+
 ## 0.5.0
 
 Select a point on a map and choose among the twelve closest gauges.

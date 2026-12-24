@@ -86,6 +86,10 @@ def parse_observation(text, now):
         raise ValueError("No fresh timestamped observation")
     row = latest[1]
     values = {"level": parse_numeric(row["waterLevel"]), "flow": parse_numeric(row["discharge"])}
+    if "dangerLevel" in row and now - latest[0] <= timedelta(minutes=40):
+        danger = parse_numeric(row["dangerLevel"])
+        if danger in (1, 2, 3, 4, 5):
+            values["danger"] = int(danger)
     if "waterTemperature" in row:
         values["temperature"] = parse_numeric(row["waterTemperature"])
     return values

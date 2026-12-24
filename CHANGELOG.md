@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+Expose only fresh FOEN flood danger levels from the configured gauge.
+
 ## 0.7.0
 
 Compare level and flow over one, six and 24 hours per device.

@@ -40,7 +40,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     thermometer = temp_station(config)
     if station == thermometer:
         network_keys.add("temperature")
-    remote = station != "local" and bool(network_keys - sources.keys())
+    remote = station != "local" 
     coordinator = DataUpdateCoordinator(hass, _LOGGER, name=entry.title, config_entry=entry)
     observation = {}
     temperature = None
@@ -128,6 +128,9 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
 
     def __init__(self, coordinator, entry, key):
         super().__init__(coordinator)
+        if key == "danger":
+            self._attr_state_class = None
+            self._attr_icon = "mdi:alert-outline"
         self.key = key
         self._attr_translation_key = key
         self._attr_unique_id = f"{entry.entry_id}_{key}"

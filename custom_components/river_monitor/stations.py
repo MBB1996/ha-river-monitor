@@ -55,7 +55,7 @@ def metrics(config):
     station = config["station"]
     keys = {key for key in ("temperature", "level", "flow") if config.get(key)}
     if station != "local":
-        keys.update(("level", "flow", "temperature", "height", "level_mean", "level_delta", "flow_mean"))
+        keys.update(("danger", "level", "flow", "temperature", "height", "level_mean", "level_delta", "flow_mean"))
         if not config.get("temperature") and config.get("temp_station", "auto" if station != "2099" else "letten") != "letten":
             keys.add("temp_mean")
     if reference(config) is not None:
@@ -74,11 +74,12 @@ def query(station):
     return f"""
 PREFIX hd: <https://environment.ld.admin.ch/foen/hydro/dimension/>
 PREFIX obs: <https://environment.ld.admin.ch/foen/hydro/river/observation/>
-SELECT ?measurementTime ?discharge ?waterLevel ?waterTemperature
+SELECT ?measurementTime ?discharge ?waterLevel ?waterTemperature ?dangerLevel
 WHERE {{
   obs:{station} hd:measurementTime ?measurementTime .
   OPTIONAL {{ obs:{station} hd:discharge ?discharge . }}
   OPTIONAL {{ obs:{station} hd:waterLevel ?waterLevel . }}
+  OPTIONAL {{ obs:{station} hd:dangerLevel ?dangerLevel . }}
   OPTIONAL {{ obs:{station} hd:waterTemperature ?waterTemperature . }}
 }}
 """

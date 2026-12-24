@@ -148,6 +148,9 @@
       },
       "flow_change_24h": {
         "name": "Discharge Δ 24 h"
+      },
+      "danger": {
+        "name": "FOEN flood danger level"
       }
     }
   }

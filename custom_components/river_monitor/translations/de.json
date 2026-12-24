@@ -148,6 +148,9 @@
       },
       "flow_change_24h": {
         "name": "Abfluss Δ 24 h"
+      },
+      "danger": {
+        "name": "BAFU Hochwasser-Gefahrenstufe"
       }
     }
   }

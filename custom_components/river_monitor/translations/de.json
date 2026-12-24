@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "BAFU zeigt die mittlere Sohle, das Messdatum und den Profilabstand bis 50 m, sofern verfügbar. Zum Überschreiben Bezugshöhe wählen. Die Stationshöhe dient nur zur Information.",
+        "description": "BAFU zeigt Bezugshöhe, Vermessungsdatum und Abstand zum Profil. Wähle die mittlere Sohle oder, falls vorhanden, den tiefsten vermessenen Sohlenpunkt. Beide Tiefen sind Schätzungen. Über «Bekannte Bezugshöhe» kannst du den Wert überschreiben.",
         "data": {
           "method": "Tiefenbestimmung"
         }
@@ -67,7 +67,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "BAFU zeigt die mittlere Sohle, das Messdatum und den Profilabstand bis 50 m, sofern verfügbar. Zum Überschreiben Bezugshöhe wählen. Die Stationshöhe dient nur zur Information.",
+        "description": "BAFU zeigt Bezugshöhe, Vermessungsdatum und Abstand zum Profil. Wähle die mittlere Sohle oder, falls vorhanden, den tiefsten vermessenen Sohlenpunkt. Beide Tiefen sind Schätzungen. Über «Bekannte Bezugshöhe» kannst du den Wert überschreiben.",
         "data": {
           "method": "Tiefenbestimmung"
         }

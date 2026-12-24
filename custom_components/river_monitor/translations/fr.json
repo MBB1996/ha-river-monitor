@@ -10,7 +10,7 @@
       },
       "method": {
         "title": "{station}",
-        "description": "Si disponible, la ligne BAFU indique le fond moyen, la date et la distance au profil (50 m au maximum). Choisir une référence connue pour le remplacer. L’altitude de la station est indicative.",
+        "description": "BAFU indique la cote du fond, la date et la distance du profil. Choisir le fond moyen ou le point le plus bas disponible. Les profondeurs sont estimées. Pour modifier la valeur, choisir une altitude de référence connue.",
         "data": {
           "method": "Calcul de la profondeur"
         }
@@ -67,7 +67,7 @@
     "step": {
       "method": {
         "title": "{station}",
-        "description": "Si disponible, la ligne BAFU indique le fond moyen, la date et la distance au profil (50 m au maximum). Choisir une référence connue pour le remplacer. L’altitude de la station est indicative.",
+        "description": "BAFU indique la cote du fond, la date et la distance du profil. Choisir le fond moyen ou le point le plus bas disponible. Les profondeurs sont estimées. Pour modifier la valeur, choisir une altitude de référence connue.",
         "data": {
           "method": "Calcul de la profondeur"
         }

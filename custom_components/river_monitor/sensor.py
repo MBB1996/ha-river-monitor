@@ -75,7 +75,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
         if values.get("level") is not None and mean is not None:
             values["level_delta"] = round((values["level"] - mean)*100, 1)
         values.update(changes(samples, monotonic(), values))
-        coordinator.async_set_updated_data(calculate(values, datum))
+        coordinator.async_set_updated_data(calculate(
+            values, datum, surveyed=config["method"] in ("profile", "profile_low")
+        ))
 
     unavailable = set()
 
@@ -149,6 +151,7 @@ class RiverSensor(CoordinatorEntity, SensorEntity):
         self._attr_extra_state_attributes = {
             "river_temperature_station": None if config.get("temperature") else temp_station(config),
             "river_profile": config.get("profile"),
+            "river_depth_method": config["method"],
             "river_reference": config.get("level_ref"),
             "river_period": (NORMALS.get(config["station"], {}).get("period") if key == "flow_mean"
                              else NORMALS.get(temp_station(config), {}).get("tperiod") if key == "temp_mean" else None),

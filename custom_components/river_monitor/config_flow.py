@@ -7,8 +7,8 @@ from homeassistant.helpers import entity_registry as er, selector
 from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
 from .stations import normalise
-from .catalogue import SNAPSHOT, label, nearest, temp_label
-from .public_data import get_catalogue, survey
+from .catalogue import SNAPSHOT, label, nearest, temp_label, station_profile
+from .public_data import get_catalogue
 
 
 def dropdown(items):
@@ -71,11 +71,23 @@ class StationSteps:
             methods = dict(zip(methods, choices))
         if self.station == "2099":
             methods["werd"] = "Werdhölzli · 398.80 m"
-        self.profile = self.previous.get("profile") or await survey(self.hass, self.metadata)
+        self.profile = self.previous.get("profile") or station_profile(self.station, self.metadata)
+        preferred = "off"
         if self.profile:
             bed = self.profile
-            methods["profile"] = f'BAFU · {bed["datum"]} m · {bed["date"]} · Δ {bed["distance"]} m'
-        preferred = "profile" if self.profile else "off"
+            mean_label, low_label, check_label = {
+                "de": ("Mittlere Sohle", "Tiefster Sohlenpunkt", "Pegelquelle prüfen"),
+                "fr": ("Fond moyen", "Point le plus bas", "Vérifier la source du niveau"),
+                "it": ("Fondo medio", "Punto più basso", "Verificare la fonte del livello"),
+            }.get(language, ("Mean bed", "Lowest bed point", "Check level source"))
+            suffix = f'{bed["date"]} · Δ {bed["distance"]} m'
+            if bed.get("check_level"):
+                suffix += " · " + check_label
+            methods["profile"] = f'BAFU · {mean_label} · {bed["datum"]} m · {suffix}'
+            if bed.get("lowest") is not None:
+                methods["profile_low"] = f'BAFU · {low_label} · {bed["lowest"]} m · {suffix}'
+            if not bed.get("check_level"):
+                preferred = "profile_low" if bed.get("prefer_low") else "profile"
         default = self.previous.get("method", "werd" if self.station == "2099" else preferred)
         if default not in methods:
             default = preferred
@@ -88,7 +100,7 @@ class StationSteps:
         if user_input is not None:
             data = {**user_input, "station": self.station, "method": self.method}
             data["metadata"] = self.metadata
-            if self.method == "profile":
+            if self.method in ("profile", "profile_low"):
                 data["profile"] = self.profile
                 data["site"] = self.label
             errors = validate(self.hass, data)
@@ -98,7 +110,8 @@ class StationSteps:
 
         defaults = dict(self.previous if user_input is None else user_input)
         if self.method == "datum" and self.profile:
-            defaults.setdefault("datum", self.profile["datum"])
+            key = "lowest" if self.previous.get("method") == "profile_low" else "datum"
+            defaults.setdefault("datum", self.profile[key])
             defaults.setdefault("site", self.label)
         if "elevation" in self.metadata:
             defaults.setdefault("height", self.metadata["elevation"])
@@ -156,7 +169,10 @@ class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
             self.previous = {}
             return await self.async_step_method()
         self.items = await get_catalogue(self.hass)
+        depth_label = {"de": "Tiefe", "fr": "Profondeur", "it": "Profondità"}.get(
+            self.hass.config.language[:2], "Depth")
         items = {key: f"{label(info)} · {info.get('area', '')} ({key})"
+                 + (f" · {depth_label}" if station_profile(key, info) or key == "2099" else "")
                  for key, info in sorted(self.items.items(), key=lambda t: label(t[1]))}
         map_label, coordinates_label = {
             "de": ("Karte", "Koordinaten"),

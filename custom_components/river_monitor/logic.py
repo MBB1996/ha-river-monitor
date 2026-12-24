@@ -16,12 +16,14 @@ def parse_numeric(value: object) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def calculate(values, datum):
+def calculate(values, datum, *, surveyed=False):
     """Use the local bed elevation only where no direct depth is configured."""
     result = dict(values)
     level = result.get("level")
     if "depth" not in result and level is not None and datum is not None:
-        result["depth"] = round(max(0, (level - datum) * 100))
+        # Below a surveyed reference, the water may still occupy a deeper channel.
+        if not surveyed or level >= datum:
+            result["depth"] = round(max(0, (level - datum) * 100))
     depth = result.get("depth")
     average = result.get("average")
     if depth is not None and depth >= 0:
@@ -146,38 +148,6 @@ def monthly(rows, year):
             samples.setdefault((row.get("parameterName"), date.month), {})[date.year] = value
     return {key: round(sum(values.values()) / len(values), 3)
             for key, values in samples.items() if len(values) >= 3}
-
-
-def closest_section(rows, item):
-    sites = {}
-    for row in rows:
-        if (row.get("riverName") or "").strip().casefold() != item["river"].strip().casefold():
-            continue
-        if any(row.get(k) is None for k in ("gwlNo", "gewissAddress", "surveyDate", "easting", "northing")):
-            continue
-        distance = math.hypot(row["easting"] - item["x"], row["northing"] - item["y"])
-        key = row["gwlNo"], row["gewissAddress"]
-        previous = sites.get(key)
-        if previous is None or row["surveyDate"] > previous["surveyDate"] or (
-                row["surveyDate"] == previous["surveyDate"] and distance < previous["distance"]):
-            sites[key] = dict(row, distance=distance)
-    matches = [row for row in sites.values() if row["distance"] <= 50]
-    if len({row["gwlNo"] for row in matches}) != 1:
-        return None
-    return min(matches, key=lambda row: row["distance"])
-
-
-def match_bed(point, rows):
-    heights = {parse_numeric(row.get("meanBedLevel")) for row in rows
-               if all(row.get(k) == point[k] for k in ("gwlNo", "gewissAddress", "surveyDate"))}
-    heights.discard(None)
-    if len(heights) != 1:
-        return None
-    height = heights.pop()
-    if not 0 < height < 4500:
-        return None
-    return dict(datum=height, date=point["surveyDate"][:10], distance=round(point["distance"], 1),
-                stream=point["gwlNo"], address=point["gewissAddress"])
 
 
 def changes(samples, now, values):

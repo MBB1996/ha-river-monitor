@@ -188,7 +188,15 @@ class RiverCard extends HTMLElement {
     for (const key of ["temperature","depth","flow","level"]) {
       if (rows[key]) {
         const name = key==="depth" && attrs?.river_modelled ? names[7] : names[metrics.indexOf(key)];
-        const suffix = key==="temperature" && thermometer ? thermometer : key==="depth" ? attrs?.river_site :
+        const pointNames: Record<string, string[]> = {
+          de:["Mittlere Sohle","Tiefster Sohlenpunkt"], en:["Mean bed","Lowest bed point"],
+          fr:["Fond moyen","Point le plus bas"], it:["Fondo medio","Punto più basso"]
+        };
+        const method = attrs?.river_depth_method;
+        const site = method==="profile" || method==="profile_low"
+          ? (pointNames[hass.language?.slice(0,2)] || pointNames.en)[method==="profile_low"?1:0]
+          : attrs?.river_site;
+        const suffix = key==="temperature" && thermometer ? thermometer : key==="depth" ? site :
           !rows[key].attributes.river_source ? attrs?.river_label?.split(" · ")[1] : "";
         box(name + (suffix ? " · "+suffix : ""),show(key),rows[key].entity_id);
       }

@@ -18,12 +18,20 @@ class StationTest(unittest.TestCase):
             self.assertFalse(seasonal(config))
             self.assertNotIn("depth", metrics(config))
             self.assertIn("temperature", metrics(config))
-            self.assertIn(f"obs:{station} hd:measurementTime", query(station))
+            self.assertIn(f"obs:{station} lake:{station}", query(station))
             if station != "2099":
                 self.assertNotIn("2099", query(station))
                 config["method"] = "werd"
                 self.assertIsNone(reference(config))
                 self.assertFalse(seasonal(config))
+
+    def test_lake_without_discharge(self):
+        self.assertIn("obs:2043 lake:2043", query("2043"))
+        now = datetime(2026, 1, 2, 12, 5, tzinfo=timezone.utc)
+        row = parse_observation("measurementTime,discharge,waterLevel,waterTemperature,dangerLevel\n"
+                                "2026-01-02T12:00:00Z,,394.680,,", now)
+        self.assertEqual(row["level"], 394.68)
+        self.assertIsNone(row["flow"])
 
     def test_input_is_allowlisted(self):
         with self.assertRaises(ValueError):

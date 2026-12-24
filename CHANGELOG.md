@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+Initialise the map with a Swiss marker, offer coordinate search, query lake observations and report outages only after fallback. Rewrite the README in English.
+
 ## 1.0.0
 
 Complete automatic temperature selection, editable station references, acceptance tests and source catalogue.

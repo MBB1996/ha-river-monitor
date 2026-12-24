@@ -77,22 +77,28 @@ async def async_setup_entry(hass, entry, async_add_entities):
         values.update(changes(samples, monotonic(), values))
         coordinator.async_set_updated_data(calculate(values, datum))
 
+    unavailable = set()
+
+    async def read_station(number, requested):
+        readings = await fetch_gauge(hass, number)
+        if any(readings.get(key) is None for key in requested):
+            backup = await live(hass, number)
+            for key in requested:
+                if readings.get(key) is None:
+                    readings[key] = backup.get(key)
+        if requested and all(readings.get(key) is None for key in requested):
+            if number not in unavailable:
+                _LOGGER.warning("Station %s has no requested readings from LINDAS or FOEN", number)
+                unavailable.add(number)
+        else:
+            unavailable.discard(number)
+        return readings
+
     async def refresh(now=None):
         nonlocal observation
-        if remote:
-            fresh = await fetch_gauge(hass, station)
-            missing = network_keys - sources.keys()
-            if any(fresh.get(key) is None for key in missing):
-                fallback = await live(hass, station)
-                for key in missing:
-                    if fresh.get(key) is None:
-                        fresh[key] = fallback.get(key)
-        else:
-            fresh = {}
+        fresh = await read_station(station, network_keys - sources.keys()) if remote else {}
         if station != "local" and thermometer not in (station, "letten") and "temperature" not in sources:
-            other = await fetch_gauge(hass, thermometer)
-            if other.get("temperature") is None:
-                other = await live(hass, thermometer)
+            other = await read_station(thermometer, {"temperature"})
             fresh["temperature"] = other.get("temperature")
         observation = fresh
         update()

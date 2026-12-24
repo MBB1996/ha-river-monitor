@@ -1,68 +1,98 @@
 # River Monitor
 
-Home Assistant 2026.11+ · German, English, French and Italian · 1.0.0
+Monitor Swiss rivers and lakes in Home Assistant. Each station has its own device, sensors and dashboard tile. Tap a tile to see readings, comparisons and charts.
 
-Swiss river stations, public readings, calibrated depth estimates and a compact dashboard. Includes 188 offline station records and a live FOEN catalogue. Coverage varies by station.
+River Monitor includes 188 station records for offline selection and retrieves additional stations from the Swiss Federal Office for the Environment (FOEN). Live readings require internet access. No API key is required.
 
-## Installation und Einrichtung
+- Home Assistant Core 2026.11 or later
+- English, German, French and Italian interface
+- Home Assistant Recorder for charts
+- Optional ApexCharts Card for completed-day graphs and dual-axis rainfall comparisons
 
-1. Kopiere den Ordner `custom_components/river_monitor` aus diesem Branch vollständig nach `/config/custom_components/river_monitor`. Starte Home Assistant neu.
-2. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → River Monitor**. Fluss und Station wählen, danach die Tiefenmethode und einen eindeutigen Namen. Für die bisherige Limmat-Ansicht «Zürich, Unterhard» und «Werdhölzli» bestätigen. Optionale Sensorfelder leer lassen, um die öffentlichen Quellen zu verwenden.
-3. Lade die Browserseite neu. Öffne **Dashboard bearbeiten → Karte hinzufügen → River Monitor**. Der erste passende Sensor wird vorgeschlagen. Für weitere Messstellen jeweils einen Sensor des gewünschten River-Monitor-Geräts wählen. Ein Tippen öffnet das Popup. Die Integration verändert keine vorhandenen Dashboards.
-4. Optional ein leeres Dashboard mit der untenstehenden Strategie anlegen. Sie erzeugt eine Kachel pro Messstelle. Nach Änderungen das Dashboard neu laden.
+## Installation
+
+### HACS
+
+1. Open HACS and select **Custom repositories** from the menu.
+2. Enter `https://github.com/MBB1996/ha-river-monitor` and choose **Integration**.
+3. Download River Monitor and restart Home Assistant.
+4. Go to **Settings → Devices & services → Add integration → River Monitor**.
+
+### Manual installation
+
+1. Download a [release](https://github.com/MBB1996/ha-river-monitor/releases) and extract the archive.
+2. Copy the entire `custom_components/river_monitor` folder to `/config/custom_components/river_monitor`.
+3. Restart Home Assistant and add River Monitor under **Settings → Devices & services**.
+
+When upgrading, back up Home Assistant and keep your existing configuration entries to preserve entity IDs and history. Replace the integration folder as a unit, restart Home Assistant and refresh the browser. Remove any old manually registered resource for `/river-monitor/frontend.js`. The integration registers the frontend automatically.
+
+## Choose a station
+
+Create one entry per monitoring site. Choose a station from the list or use one of the following options.
+
+- **Map** opens the Home Assistant location picker centred on Switzerland. Move the marker to the area of interest and confirm.
+- **Coordinates** accepts decimal latitude and longitude. For example, enter `46.938` and `7.449` near Bern. This option also works if the map fails to load.
+- **Home Assistant** lets you use local sensor entities.
+
+Map and coordinate searches list the twelve nearest stations with known coordinates, ordered by straight-line distance. River Monitor discards the search point after ranking the stations. Selecting a point does not create a new measurement site.
+
+Choose a depth method and a unique device name. Leave optional sensor fields empty to use public readings. **Configure** allows you to change sources and references later. To monitor a different station, add another entry so the measurement history stays separate.
+
+## Dashboard
+
+Refresh the browser, edit a dashboard and select **Add card → River Monitor**. Choose any River Monitor sensor belonging to the desired device. The tile prioritises water temperature and falls back to depth, level or discharge. Tap the tile to open the details.
+
+To generate one tile per device, create a new empty dashboard and paste this into its raw configuration editor.
 
 ```yaml
 strategy:
   type: custom:river-monitor
 ```
 
-Die Integration registriert das JavaScript selbst. Eine alte manuelle Ressource für `/river-monitor/frontend.js` aus der Demo entfernen. Bestehende Demo-Einträge über **Konfigurieren** auf Flussquellen umstellen und die alte Referenzkarte ersetzen.
+Reload the dashboard after adding stations. Existing dashboards are left untouched.
 
-## Stationen und Tiefenmodell
+The optional `rain` field accepts a cumulative precipitation sensor with change statistics. Use `rain24` for a local 24-hour total. Local rain may differ from precipitation across the catchment. Without ApexCharts, the card uses native statistics graphs and separate rain and discharge charts. New sensors need time to accumulate Recorder statistics.
 
-Die [Stationsliste](docs/STATIONS.md) zeigt Höhen, Temperaturquellen und Referenzperioden. Über **Karte** einen Suchpunkt wählen, danach eine der zwölf nächsten Stationen. Der Punkt dient nur der Suche. Der Name eines Messorts verändert die Berechnung nicht.
+## Readings and temperature sources
 
-Die [BAFU-Datenplattform](https://data.bafu.admin.ch/dataproduct-water-observations) ergänzt den lokalen Katalog und liefert Monatsdaten sowie Ersatzwerte bei LINDAS-Lücken. Pegel, Abfluss und Temperatur werden alle zehn Minuten abgerufen. Die Temperatur stammt vom angegebenen Messort. Ein anderer Messort am gleichen Fluss kann deutlich abweichen. Unter **Konfigurieren** lässt sich eine Temperaturstation oder ein eigener Sensor wählen. Fehlen Werte, bleibt die Entität unverfügbar.
+See the [station directory](docs/STATIONS.md) for station elevations, automatic temperature sources and historical reference periods.
 
-- **BAFU** erscheint bei einem passenden [Vermessungsprofil](https://data.bafu.admin.ch/dataproduct-water-river-profile). Die Integration verwendet die mittlere Sohle des jüngsten passenden Profils mit einem Messpunkt innerhalb von 50 m. Sie prüft Gewässername, Laufnummer, GEWISS-Adresse und Datum. Distanz und Datum vor der Übernahme prüfen. Die Sohle kann sich verändern. Über **Bekannte Bezugshöhe** den Wert überschreiben. Ohne Profil oder lokale Kalibrierung bleibt die Tiefe offen.
-- **Nur Messwerte** funktioniert ohne Tiefenangabe.
-- **Werdhölzli** berechnet die bisherige Schätzung samt Monatsvergleich nur für Unterhard.
-- **Pegel und bekannte lokale Tiefe** erfordert einen zeitgleichen Pegel (m ü. M.) und die bekannte Tiefe (cm) am gewünschten Punkt. Beispiel mit fiktiven Werten: Pegel 501.70 m, Tiefe 80 cm. Bei 501.85 m ergibt sich eine Schätzung von 95 cm.
-- **Bekannte Bezugshöhe** zieht die Höhe im gleichen Höhensystem vom Pegel ab. Negative Tiefen werden auf null begrenzt.
-- **Eigener Tiefensensor** übernimmt die Messung direkt. Optional einen Sensor für die mittlere Tiefe zuordnen.
+- River Monitor requests water level, discharge, water temperature and flood danger from [LINDAS](https://ld.admin.ch/query) every ten minutes. It also checks lake observations. The [FOEN data platform](https://data.bafu.admin.ch/dataproduct-water-observations) supplies the catalogue, monthly observations and fallback readings. Missing discharge is normal for many lake gauges.
+- The bundled catalogue lists 82 temperature stations. Some gauges use a thermometer elsewhere on the same river. Check the location on the tile before interpreting a reading. Select the gauge itself to prevent substitution, another public thermometer or a local entity.
+- Selected local entities override public readings even when unavailable. Reassign renamed entities under **Configure**. The charts use the selected source entities for their existing statistics. Recorder histories are kept separate.
+- Missing readings remain unavailable. Changes over 1, 6 and 24 hours use local samples within twelve minutes of the target time. Collection restarts after a restart or entry reload.
 
-Der Standortname dient der Beschriftung. Es gibt keine automatische Geländevermessung. Die lineare Übertragung setzt gleich grosse Wasserstandsänderungen voraus. Wehre, Zuflüsse, Laufzeiten oder ein geändertes Flussbett können die Schätzung verfälschen. Für andere Messpunkte wird kein Werdhölzli-Mittel übernommen. Nur passende lokale Referenzwerte verwenden.
+## Water level and depth
 
-## Referenzen und Verlauf
+The gauge reports the water surface elevation in metres above sea level. Station elevation is informational. Changing it has no effect on calculated depth.
 
-Die Stationshöhe ist eine veränderbare Zusatzinformation. Der Pegel ist der gemessene Wasserspiegel in m ü. M. Die geschätzte Tiefe ergibt sich aus dem Pegel abzüglich der Bezugshöhe. Für Pegelabweichungen dient ein separater Referenzpegel. Leer lassen für das Monatsmittel aus den zehn vorangegangenen Kalenderjahren mit mindestens drei gültigen Jahren. Für kalibrierte Tiefen wird dieser Referenzpegel ebenfalls umgerechnet. Werdhölzli behält sein eigenes saisonales Modell. Abfluss und Temperatur nutzen vorrangig die publizierten Monatsmittel, ersatzweise das Archiv der gleichen Station.
-
-Änderungen von Pegel und Abfluss über 1, 6 und 24 Stunden basieren auf lokalen Stichproben mit maximal zwölf Minuten Zeitabweichung. Nach Neustart oder Neukonfiguration beginnt die Sammlung erneut. Die Hochwasserstufe stammt ausschliesslich aus LINDAS für die gewählte Station, auch bei eigenen Pegelsensoren. Werte ausserhalb 1–5 oder bei einem Messalter über 40 Minuten werden beim Abruf verworfen. Bei fehlender Stufe ist keine Aussage möglich. Für Warnungen [offizielle Meldungen](https://www.naturgefahren.ch/) beachten.
-
-## Limmat – Daten und Grenzen
-
-| Messwert | Herkunft und Aktualisierung |
+| Method | How it works |
 | --- | --- |
-| Pegel und Abfluss | [BAFU Zürich-Unterhard 2099](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2099), LINDAS per POST an https://ld.admin.ch/query alle 10 Minuten. Daten älter als zwei Stunden werden verworfen. |
-| Temperatur | [Kanton Zürich](https://hydroproweb.zh.ch/Listen/AktuelleWerte/AktWassertemp.html), Zeile Limmat-Zch. KW Letten, vierte Zelle, alle 15 Minuten. Änderungen der Webseite können die Abfrage unterbrechen. |
-| Geschätzte Tiefe | Für Werdhölzli gilt der gerundete Wert von max(0, (Pegel in m − 398.80) × 100) in cm. Das lokale Modell schätzt die Tiefe in Flussmitte. |
-| Saisonales Mittel | Monatsabflüsse 1938–2025 in m³/s von Januar bis Dezember sind 70, 74, 76, 93, 125, 145, 131, 109, 94, 76, 74, 74. Modell in cm = round((0.528227 + 0.01070234 × Q) × 100). Monatswechsel nach Zürcher Zeit. |
-| Vergleich | Aktuelle Tiefe minus Mittel in cm und aktuelle Tiefe geteilt durch Mittel in Prozent. Bei 114 und 132 cm sind dies −18 cm und 86 % des Mittels (−14 %). |
+| Readings only | Shows available readings without a depth estimate. |
+| FOEN survey (BAFU) | Uses a [surveyed mean riverbed elevation](https://data.bafu.admin.ch/dataproduct-water-river-profile) when a matching cross-section has a survey point within 50 m. Check the survey date and distance before accepting. |
+| Known reference elevation | Subtracts a manually entered reference elevation from the gauge level. Use the same vertical datum as the gauge. Negative estimates are capped at zero. |
+| Gauge level and known local depth | Uses simultaneous measurements. A reference level of 501.70 m and a local depth of 80 cm yield an estimated depth of 95 cm at 501.85 m. |
+| Local depth sensor | Uses your own sensor directly. An optional second sensor can supply the average depth. |
+| Werdhölzli | Uses the local calibration for Zürich-Unterhard only. |
 
-Das Modell ist keine direkte Tiefenmessung. Der Vergleich ist keine Hochwasserwarnung oder Freigabe zum Schwimmen.
+To override a survey, select **Known reference elevation**. The local site name only labels the estimate. Weirs, tributaries, travel time and riverbed changes can affect the result.
 
-## Eigene Sensoren und Verlauf
+### Reference levels and monthly averages
 
-Eigene Sensoren lassen sich bei Bedarf manuell auswählen. Zugeordnete Quellen haben Vorrang, auch wenn sie ausfallen. Für den eigenständigen Betrieb alle optionalen Sensorfelder leer lassen. Für eigene Datenquellen «Home Assistant» auswählen. Für jede weitere Station oder einen weiteren Messpunkt einen eigenen Eintrag anlegen. Bei direkter Tiefe wird der Bezugspunkt ignoriert. **Konfigurieren** ändert die Zuordnung. Nach einer Umbenennung einer Quelle diese neu auswählen.
+Leave the reference level empty to use the monthly mean from the ten preceding calendar years, with at least three valid years required. Enter a fixed reference to override it. Calibrated models also convert this level to a reference depth where applicable. Discharge and temperature comparisons use published monthly averages where available, then matching station archive data. The month follows Swiss local time.
 
-Die Kachel nutzt zugeordnete Quellsensoren für bestehende Statistiken. Neue Sensoren sammeln erst ab Installation Daten. Es findet keine Zusammenführung von Recorder-Daten statt. Statistikfähige Sensoren und Recorder sind für die Diagramme erforderlich. Tiefenquellen für den gemeinsamen Vergleich in derselben Einheit wählen.
+### Limmat preset
 
-Optional im Karteneditor `rain` (kumulativer Niederschlag mit Änderungsstatistik) und `rain24` (24-h-Summe) wählen. Lokaler Regen repräsentiert nur den Standort. Mit geladener ApexCharts Card werden Tagesreihen für abgeschlossene Tage und Regen/Abfluss mit zwei Achsen dargestellt. Ohne ApexCharts verwendet die Karte integrierte Statistikdiagramme mit rollenden Zeiträumen und getrennten Regen- und Abflussgraphen. Browser Mod, Button Card und Mushroom sind nicht erforderlich.
+Choose [Zürich-Unterhard 2099](https://www.hydrodaten.admin.ch/de/seen-und-fluesse/stationen-und-daten/2099) and **Werdhölzli**. The [Canton of Zurich](https://hydroproweb.zh.ch/Listen/AktuelleWerte/AktWassertemp.html) supplies the Letten temperature every 15 minutes.
 
-## English quick start
+Estimated depth in centimetres is `round(max(0, (level_m - 398.80) × 100))`. The seasonal comparison uses the 1938–2025 monthly discharge means and the local model `round((0.528227 + 0.01070234 × discharge) × 100)`. For a depth of 114 cm and a mean of 132 cm, the difference is −18 cm and the relative depth is 86%.
 
-Copy the integration folder into Home Assistant's custom_components, restart, add River Monitor and accept the Limmat preset. Refresh the browser and add the River Monitor card. Unassigned inputs use public Swiss data automatically. Manually selected sensors take priority. Select a gauge or local sensors. Choose readings only, a local depth sensor, a datum or a simultaneous gauge/depth pair. The Werdhölzli preset is restricted to Unterhard. Estimated depth and seasonal comparisons are informational only.
+## Flood information
+
+Only reported FOEN danger levels from 1 to 5 are displayed. Readings older than 40 minutes are rejected at refresh. A missing danger level does not imply safe conditions. Depth estimates and seasonal averages are unsuitable for decisions about swimming, navigation or flood protection. Consult [official warnings](https://www.naturgefahren.ch/).
 
 ## Development
 
-Use Node 24 and run `npm ci` followed by `npm run build` inside frontend. Commit the generated module. Run `python scripts/check.py`, `python -m pytest -q` and `node tests/card.mjs` in the repository root. See [runtime checks](docs/TESTING.md). MIT licence for code. Source data remain subject to the respective providers' terms.
+Use Node.js 24. Run `npm ci` and `npm run build` in `frontend` and commit the generated module. Run `python scripts/check.py`, `python -m pytest -q` and `node tests/card.mjs` from the repository root.
+
+The code is distributed under the [MIT licence](LICENSE). Source data remain subject to the providers’ terms. River Monitor is an independent community project.

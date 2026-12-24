@@ -34,17 +34,25 @@
           "level_ref": "Livello di riferimento in m (vuoto per la media mensile)"
         }
       },
-      "map": {
-        "title": "Scegli un punto sulla mappa",
-        "description": "Il punto serve alla ricerca locale e non viene conservato.",
-        "data": {
-          "point": "Punto di ricerca"
-        }
-      },
       "nearby": {
         "title": "Stazioni per distanza in linea d’aria",
         "data": {
           "station": "Stazione"
+        }
+      },
+      "pick_location": {
+        "title": "Scegli un punto sulla mappa",
+        "description": "Il punto serve alla ricerca locale e non viene conservato.",
+        "data": {
+          "location": "Punto di ricerca"
+        }
+      },
+      "coordinates": {
+        "title": "Inserisci le coordinate",
+        "description": "Il punto serve alla ricerca locale e non viene conservato.",
+        "data": {
+          "latitude": "Latitudine",
+          "longitude": "Longitudine"
         }
       }
     },

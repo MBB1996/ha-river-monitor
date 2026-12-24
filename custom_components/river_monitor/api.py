@@ -24,7 +24,7 @@ async def fetch_gauge(hass, station):
                 response.raise_for_status()
                 return parse_observation(await response.text(), datetime.now(timezone.utc))
     except (TimeoutError, ClientError, ValueError, csv.Error) as err:
-        _LOGGER.warning("Station %s unavailable (%s)", station, type(err).__name__)
+        _LOGGER.debug("LINDAS reading missing for %s (%s), trying FOEN", station, type(err).__name__)
         return {}
 
 

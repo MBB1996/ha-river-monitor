@@ -34,17 +34,25 @@
           "level_ref": "Reference level in m (empty for monthly mean)"
         }
       },
-      "map": {
-        "title": "Choose a point on the map",
-        "description": "The point is used only for local search and is discarded.",
-        "data": {
-          "point": "Search point"
-        }
-      },
       "nearby": {
         "title": "Stations by straight-line distance",
         "data": {
           "station": "Station"
+        }
+      },
+      "pick_location": {
+        "title": "Choose a point on the map",
+        "description": "The point is used only for local search and is discarded.",
+        "data": {
+          "location": "Search point"
+        }
+      },
+      "coordinates": {
+        "title": "Enter coordinates",
+        "description": "The point is used only for local search and is discarded.",
+        "data": {
+          "latitude": "Latitude",
+          "longitude": "Longitude"
         }
       }
     },

@@ -1,4 +1,4 @@
-"""Read only the public LINDAS observation for station 2099."""
+"""Read the selected public gauge and optional Letten temperature."""
 import asyncio
 import csv
 from datetime import datetime, timezone
@@ -7,33 +7,24 @@ import logging
 from aiohttp import ClientError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .stations import query
 from .logic import parse_observation, parse_temperature
 
 _LOGGER = logging.getLogger(__name__)
-QUERY = """
-PREFIX hd: <https://environment.ld.admin.ch/foen/hydro/dimension/>
-PREFIX obs: <https://environment.ld.admin.ch/foen/hydro/river/observation/>
-SELECT ?measurementTime ?discharge ?waterLevel
-WHERE {
-  obs:2099 hd:measurementTime ?measurementTime .
-  OPTIONAL { obs:2099 hd:discharge ?discharge . }
-  OPTIONAL { obs:2099 hd:waterLevel ?waterLevel . }
-}
-"""
 
 
-async def fetch_limmat(hass):
+async def fetch_gauge(hass, station):
     session = async_get_clientsession(hass)
     try:
         async with asyncio.timeout(15):
             async with session.post(
-                "https://ld.admin.ch/query", data={"query": QUERY},
+                "https://ld.admin.ch/query", data={"query": query(station)},
                 headers={"Accept": "text/csv"},
             ) as response:
                 response.raise_for_status()
                 return parse_observation(await response.text(), datetime.now(timezone.utc))
     except (TimeoutError, ClientError, ValueError, csv.Error) as err:
-        _LOGGER.warning("Station 2099 unavailable (%s)", type(err).__name__)
+        _LOGGER.warning("Station %s unavailable (%s)", station, type(err).__name__)
         return {}
 
 

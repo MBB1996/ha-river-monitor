@@ -1,29 +1,34 @@
-"""Offer the Limmat preset and support arbitrary river gauges."""
+"""Choose one gauge per entry, then a depth method and local inputs."""
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er, selector
 
-from .const import DEFAULT_NAME, DOMAIN, SOURCE_KEYS, UNITS
+from .const import DOMAIN, SOURCE_KEYS, UNITS
 from .logic import convert, parse_numeric
+from .stations import STATIONS, normalise
 
 
-def form(flow, step, defaults, errors):
-    fields = {}
-    if step == "user":
-        fields[vol.Required("name", default=defaults.get("name", "River Monitor"))] = str
-    fields[vol.Required("limmat", default=defaults.get("limmat", False))] = bool
-    for key in (*SOURCE_KEYS, "datum"):
-        field = vol.Optional(key, description={"suggested_value": defaults[key]} if key in defaults else {})
-        fields[field] = (vol.Coerce(float) if key == "datum" else
-                         selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")))
-    return flow.async_show_form(step_id=step, data_schema=vol.Schema(fields), errors=errors)
+def dropdown(items):
+    return selector.SelectSelector(selector.SelectSelectorConfig(
+        options=[{"value": key, "label": label} for key, label in items.items()],
+        mode=selector.SelectSelectorMode.DROPDOWN,
+    ))
 
 
 def validate(hass, data):
     errors = {}
-    if not data.get("limmat") and not data.get("depth") and (not data.get("level") or parse_numeric(data.get("datum")) is None):
-        errors["base"] = "need_depth"
+    if data["station"] == "local":
+        if data["method"] in ("pair", "datum") and not data.get("level"):
+            errors["level"] = "missing_source"
+        elif not any(data.get(key) for key in ("depth", "flow", "level", "temperature")):
+            errors["base"] = "missing_source"
+    for key in ("site", "name"):
+        if key in data and not data[key].strip():
+            errors[key] = "empty"
+    for key in ("ref_level", "ref_depth", "datum"):
+        if key in data and parse_numeric(data[key]) is None:
+            errors[key] = "invalid_unit"
     registry = er.async_get(hass)
     for key in SOURCE_KEYS:
         if not (entity_id := data.get(key)):
@@ -41,18 +46,84 @@ def validate(hass, data):
     return errors
 
 
-class RiverFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class StationSteps:
+    """Keep the station fixed when editing to preserve the meaning of history."""
+
+    existing = False
+
+    async def async_step_method(self, user_input=None):
+        if user_input is not None:
+            self.method = user_input["method"]
+            return await self.async_step_site()
+        de = self.hass.config.language.startswith("de")
+        methods = {
+            "off": "Nur Messwerte" if de else "Readings only",
+            "pair": "Pegel und bekannte lokale Tiefe" if de else "Gauge level and known local depth",
+            "datum": "Bekannte Bezugshöhe" if de else "Known reference elevation",
+            "direct": "Eigener Tiefensensor" if de else "Local depth sensor",
+        }
+        if self.station == "2099":
+            methods["werd"] = "Werdhölzli · 398.80 m"
+        default = self.previous.get("method", "werd" if self.station == "2099" else "off")
+        return self.async_show_form(step_id="method", data_schema=vol.Schema({
+            vol.Required("method", default=default): dropdown(methods)
+        }), description_placeholders={"station": self.label})
+
+    async def async_step_site(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            data = {**user_input, "station": self.station, "method": self.method}
+            errors = validate(self.hass, data)
+            if not errors:
+                title = data.pop("name", "").strip()
+                return self.async_create_entry(title=title, data=data)
+
+        defaults = self.previous if user_input is None else user_input
+        fields = {}
+
+        def field(key, kind, required=False):
+            marker = vol.Required if required else vol.Optional
+            hints = {"suggested_value": defaults[key]} if key in defaults else {}
+            fields[marker(key, description=hints)] = kind
+
+        if not self.existing:
+            fields[vol.Required("name", default=defaults.get("name", self.label))] = str
+        if self.method in ("pair", "datum", "direct"):
+            field("site", str, True)
+        if self.method == "pair":
+            field("ref_level", vol.Coerce(float), True)
+            field("ref_depth", vol.All(vol.Coerce(float), vol.Range(min=0)), True)
+        elif self.method == "datum":
+            field("datum", vol.Coerce(float), True)
+        for key in SOURCE_KEYS:
+            if key == "depth" and self.method != "direct":
+                continue
+            if key == "average" and self.method == "off":
+                continue
+            field(key, selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor")),
+                  key == "depth")
+        return self.async_show_form(step_id="site", data_schema=vol.Schema(fields),
+                                    errors=errors, description_placeholders={"station": self.label})
+
+    @property
+    def label(self):
+        return STATIONS[self.station][0] if self.station in STATIONS else "Home Assistant"
+
+
+class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        defaults = {"name": DEFAULT_NAME, "limmat": True}
-        errors = {}
         if user_input is not None:
-            errors = validate(self.hass, user_input)
-            if not errors:
-                title = user_input.pop("name").strip() or "River Monitor"
-                return self.async_create_entry(title=title, data=user_input)
-        return form(self, "user", user_input or defaults, errors)
+            self.station = user_input["station"]
+            self.previous = {}
+            return await self.async_step_method()
+        items = {key: f"{name} ({key})" for key, (name, _) in STATIONS.items()}
+        items["local"] = "Home Assistant · " + (
+            "Eigene Sensoren" if self.hass.config.language.startswith("de") else "Local sensors")
+        return self.async_show_form(step_id="user", data_schema=vol.Schema({
+            vol.Required("station", default="2099"): dropdown(items)
+        }))
 
     @staticmethod
     @callback
@@ -60,12 +131,10 @@ class RiverFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return RiverOptions()
 
 
-class RiverOptions(config_entries.OptionsFlow):
+class RiverOptions(StationSteps, config_entries.OptionsFlow):
+    existing = True
+
     async def async_step_init(self, user_input=None):
-        defaults = self.config_entry.options or self.config_entry.data
-        errors = {}
-        if user_input is not None:
-            errors = validate(self.hass, user_input)
-            if not errors:
-                return self.async_create_entry(title="", data=user_input)
-        return form(self, "init", user_input if user_input is not None else defaults, errors)
+        self.previous = normalise(self.config_entry.options or self.config_entry.data)
+        self.station = self.previous["station"]
+        return await self.async_step_method()

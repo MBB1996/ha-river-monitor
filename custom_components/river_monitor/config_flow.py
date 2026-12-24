@@ -146,31 +146,54 @@ class RiverFlow(StationSteps, config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input=None):
         if user_input is not None:
-            self.station = user_input["station"]
-            if self.station == "map":
-                return await self.async_step_map()
+            choice = user_input["station"]
+            if choice == "pick_location":
+                return await self.async_step_pick_location()
+            if choice == "coordinates":
+                return await self.async_step_coordinates()
+            self.station = choice
             self.metadata = self.items.get(self.station, {})
             self.previous = {}
             return await self.async_step_method()
         self.items = await get_catalogue(self.hass)
         items = {key: f"{label(info)} · {info.get('area', '')} ({key})"
                  for key, info in sorted(self.items.items(), key=lambda t: label(t[1]))}
-        items = {"map": "Karte / Map / Carte / Mappa", **items}
+        map_label, coordinates_label = {
+            "de": ("Karte", "Koordinaten"),
+            "fr": ("Carte", "Coordonnées"),
+            "it": ("Mappa", "Coordinate"),
+        }.get(self.hass.config.language[:2], ("Map", "Coordinates"))
+        items = {"pick_location": map_label, "coordinates": coordinates_label, **items}
         items["local"] = "Home Assistant · " + (
             "Eigene Sensoren" if self.hass.config.language.startswith("de") else "Local sensors")
         return self.async_show_form(step_id="user", data_schema=vol.Schema({
             vol.Required("station", default="2099"): dropdown(items)
         }))
 
-    async def async_step_map(self, user_input=None):
+    async def async_step_pick_location(self, user_input=None):
         if user_input is not None:
-            point = user_input["point"]
-            self.nearby = {k: f"{distance:.1f} km · {label(self.items[k])} ({k})"
-                           for distance, k in nearest(self.items, point["latitude"], point["longitude"])}
-            return await self.async_step_nearby()
-        return self.async_show_form(step_id="map", data_schema=vol.Schema({
-            vol.Required("point"): selector.LocationSelector()
+            return await self._show_nearest(user_input["location"])
+        # Render an explicit initial marker even before the first map interaction.
+        centre = {"latitude": 46.8, "longitude": 8.2}
+        return self.async_show_form(step_id="pick_location", data_schema=vol.Schema({
+            vol.Required("location", default=centre): selector.LocationSelector(
+                selector.LocationSelectorConfig(radius=False, icon="mdi:map-marker")
+            )
         }))
+
+    async def async_step_coordinates(self, user_input=None):
+        if user_input is not None:
+            return await self._show_nearest(user_input)
+        return self.async_show_form(step_id="coordinates", data_schema=vol.Schema({
+            vol.Required("latitude"): vol.All(vol.Coerce(float), vol.Range(min=-90, max=90)),
+            vol.Required("longitude"): vol.All(vol.Coerce(float), vol.Range(min=-180, max=180)),
+        }))
+
+    async def _show_nearest(self, point):
+        distances = nearest(self.items, point["latitude"], point["longitude"])
+        self.nearby = {k: f"{distance:.1f} km · {label(self.items[k])} ({k})"
+                       for distance, k in distances}
+        return await self.async_step_nearby()
 
     async def async_step_nearby(self, user_input=None):
         if user_input is not None:

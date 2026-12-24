@@ -74,12 +74,14 @@ def query(station):
     return f"""
 PREFIX hd: <https://environment.ld.admin.ch/foen/hydro/dimension/>
 PREFIX obs: <https://environment.ld.admin.ch/foen/hydro/river/observation/>
+PREFIX lake: <https://environment.ld.admin.ch/foen/hydro/lake/observation/>
 SELECT ?measurementTime ?discharge ?waterLevel ?waterTemperature ?dangerLevel
 WHERE {{
-  obs:{station} hd:measurementTime ?measurementTime .
-  OPTIONAL {{ obs:{station} hd:discharge ?discharge . }}
-  OPTIONAL {{ obs:{station} hd:waterLevel ?waterLevel . }}
-  OPTIONAL {{ obs:{station} hd:dangerLevel ?dangerLevel . }}
-  OPTIONAL {{ obs:{station} hd:waterTemperature ?waterTemperature . }}
+  VALUES ?observation {{ obs:{station} lake:{station} }}
+  ?observation hd:measurementTime ?measurementTime .
+  OPTIONAL {{ ?observation hd:discharge ?discharge . }}
+  OPTIONAL {{ ?observation hd:waterLevel ?waterLevel . }}
+  OPTIONAL {{ ?observation hd:dangerLevel ?dangerLevel . }}
+  OPTIONAL {{ ?observation hd:waterTemperature ?waterTemperature . }}
 }}
 """

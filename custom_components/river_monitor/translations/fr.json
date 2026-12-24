@@ -34,17 +34,25 @@
           "level_ref": "Niveau de référence en m (vide pour la moyenne mensuelle)"
         }
       },
-      "map": {
-        "title": "Choisir un point sur la carte",
-        "description": "Le point sert à la recherche locale et n’est pas conservé.",
-        "data": {
-          "point": "Point de recherche"
-        }
-      },
       "nearby": {
         "title": "Stations par distance à vol d’oiseau",
         "data": {
           "station": "Station"
+        }
+      },
+      "pick_location": {
+        "title": "Choisir un point sur la carte",
+        "description": "Le point sert à la recherche locale et n’est pas conservé.",
+        "data": {
+          "location": "Point de recherche"
+        }
+      },
+      "coordinates": {
+        "title": "Saisir les coordonnées",
+        "description": "Le point sert à la recherche locale et n’est pas conservé.",
+        "data": {
+          "latitude": "Latitude",
+          "longitude": "Longitude"
         }
       }
     },

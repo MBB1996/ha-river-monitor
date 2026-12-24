@@ -34,17 +34,25 @@
           "level_ref": "Referenzpegel in m ü. M. (leer für Monatsmittel)"
         }
       },
-      "map": {
-        "title": "Ort auf der Karte wählen",
-        "description": "Der Punkt dient nur zur lokalen Suche und wird nicht gespeichert.",
-        "data": {
-          "point": "Suchpunkt"
-        }
-      },
       "nearby": {
         "title": "Messstationen nach Luftlinie",
         "data": {
           "station": "Station"
+        }
+      },
+      "pick_location": {
+        "title": "Ort auf der Karte wählen",
+        "description": "Der Punkt dient nur zur lokalen Suche und wird nicht gespeichert.",
+        "data": {
+          "location": "Suchpunkt"
+        }
+      },
+      "coordinates": {
+        "title": "Koordinaten eingeben",
+        "description": "Der Punkt dient nur zur lokalen Suche und wird nicht gespeichert.",
+        "data": {
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad"
         }
       }
     },
